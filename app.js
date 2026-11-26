@@ -1,7 +1,7 @@
 /**
- * UFABC INGRESSANTE - INTERFACE INTERATIVA
- * Disciplina: Interação Humano-Computador (IHC)
- * Sem emojis. Ícones vetoriais SVG e feedback textual descritivo.
+ * UFABC INGRESSA - INTERFACE INTERATIVA (VERSAO FINAL FIGMA)
+ * Disciplina: Interacao Humano-Computador (IHC)
+ * Sem emojis. Icones vetoriais SVG, simbolos tipograficos e WCAG 2.2 AA.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -10,21 +10,62 @@ document.addEventListener("DOMContentLoaded", () => {
   initChecklist();
   initNextAction();
   initCursos();
-  // initMindmaps();
-  initFaq();
   initModalidades();
+  initNotasCorte();
+  initFaq();
   initGlossary();
   initGlobalSearch();
   initAccessibility();
-  // initChat();
+  initVLibras();
 });
 
+function normalizeText(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
 /* ==========================================================================
-   1. NAVEGAÇÃO ENTRE ABAS
+   1. NAVEGACAO ENTRE ABAS
    ========================================================================== */
+function irParaSecao(targetId, options = {}) {
+  const destino = document.querySelector(`.nav-item-btn[data-target="${targetId}"]`);
+  if (!destino) return;
+  destino.click();
+  const focusTarget = options.focusSelector
+    ? document.querySelector(options.focusSelector)
+    : document.querySelector(`#${targetId} h2`);
+  if (focusTarget) {
+    focusTarget.tabIndex = -1;
+    focusTarget.focus({ preventScroll: Boolean(options.scrollIntoView) });
+    if (options.scrollIntoView) {
+      focusTarget.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+}
+
+function irParaPasso(id) {
+  const itemEl = document.getElementById(`item_${id}`);
+  if (!itemEl) return;
+  const navTrilha = document.querySelector('.nav-item-btn[data-target="tabChecklist"]');
+  if (navTrilha) navTrilha.click();
+  document.querySelectorAll("#checklistItemsList .checklist-item.is-next").forEach(el => {
+    el.classList.remove("is-next");
+  });
+  itemEl.classList.add("is-next");
+  const checkbox = itemEl.querySelector("input");
+  if (checkbox) checkbox.focus({ preventScroll: true });
+  window.requestAnimationFrame(() => {
+    itemEl.scrollIntoView({ block: "center", behavior: "smooth" });
+  });
+}
+
 function initNavigation() {
   const navButtons = document.querySelectorAll(".nav-item-btn");
   const contentSections = document.querySelectorAll(".content-section");
+  const brandBtn = document.getElementById("brandHomeBtn");
+  const goCampusBtn = document.getElementById("btnGoCampus");
 
   navButtons.forEach(btn => {
     btn.addEventListener("click", () => {
@@ -42,55 +83,39 @@ function initNavigation() {
       const targetSection = document.getElementById(targetId);
       if (targetSection) {
         targetSection.classList.add("active");
-        if (targetId === "tabMapas") {
-          renderCurrentMindmap();
-        }
       }
     });
   });
+
+  if (brandBtn) {
+    brandBtn.addEventListener("click", () => {
+      irParaSecao("tabHome", { focusSelector: "#heroTitle" });
+    });
+  }
+
   document.querySelectorAll("[data-go-to]").forEach(btn => {
     btn.addEventListener("click", () => {
-      const destination = document.querySelector(`.nav-item-btn[data-target="${btn.dataset.goTo}"]`);
-      if (destination) {
-        destination.click();
-        const heading = document.querySelector(`#${btn.dataset.goTo} h2`);
-        if (heading) {
-          heading.tabIndex = -1;
-          heading.focus();
-        }
-      }
+      irParaSecao(btn.dataset.goTo);
     });
   });
-}
 
-/* ==========================================================================
-   1b. TELA INICIAL (HOME): TRÊS ENTRADAS
-   ========================================================================== */
-function irParaSecao(targetId) {
-  const destino = document.querySelector(`.nav-item-btn[data-target="${targetId}"]`);
-  if (!destino) return;
-  destino.click();
-  const heading = document.querySelector(`#${targetId} h2`);
-  if (heading) {
-    heading.tabIndex = -1;
-    heading.focus();
+  if (goCampusBtn) {
+    goCampusBtn.addEventListener("click", () => {
+      const extrasGrid = document.getElementById("campusExtrasGrid");
+      const toggleExtrasBtn = document.getElementById("btnToggleCampusExtras");
+      if (extrasGrid && toggleExtrasBtn) {
+        extrasGrid.hidden = false;
+        toggleExtrasBtn.setAttribute("aria-expanded", "true");
+        toggleExtrasBtn.textContent = "Ocultar locais";
+      }
+      irParaSecao("tabModalidades", { focusSelector: "#modLocaisHeading", scrollIntoView: true });
+    });
   }
 }
 
-function irParaPasso(id) {
-  const itemEl = document.getElementById(`item_${id}`);
-  if (!itemEl) return;
-  const navTrilha = document.querySelector('.nav-item-btn[data-target="tabChecklist"]');
-  if (navTrilha) navTrilha.click();
-  itemEl.hidden = false;
-  itemEl.classList.add("is-next");
-  const checkbox = itemEl.querySelector("input");
-  if (checkbox) checkbox.focus({ preventScroll: true });
-  window.requestAnimationFrame(() => {
-    itemEl.scrollIntoView({ block: "center", behavior: "smooth" });
-  });
-}
-
+/* ==========================================================================
+   1b. TELA INICIAL (HOME): TRES ENTRADAS
+   ========================================================================== */
 function initHome() {
   const escolhas = document.querySelectorAll("[data-home-choice]");
   if (!escolhas.length) return;
@@ -127,91 +152,102 @@ const CHECKLIST_ITEMS = [
   { id: "step_bloco_a", title: "Tour das torres do Bloco A", desc: "Descobrir as conexões das Torres 1, 2 e 3 nos andares 0, 1 e 2 do Campus Santo André.", category: "Campus" }
 ];
 
+function lerChecklistSalvo() {
+  try {
+    return JSON.parse(localStorage.getItem("ufabc_checklist_progress") || "{}");
+  } catch {
+    return {};
+  }
+}
+
 function initChecklist() {
   const container = document.getElementById("checklistItemsList");
   if (!container) return;
 
-  const savedState = JSON.parse(localStorage.getItem("ufabc_checklist_progress") || "{}");
-
+  const savedState = lerChecklistSalvo();
   container.innerHTML = "";
-  CHECKLIST_ITEMS.forEach((item, index) => {
+
+  CHECKLIST_ITEMS.forEach(item => {
     const isChecked = !!savedState[item.id];
     const itemEl = document.createElement("div");
     itemEl.className = `checklist-item ${isChecked ? "completed" : ""}`;
     itemEl.id = `item_${item.id}`;
-    if (index >= 3) itemEl.hidden = true;
 
-    itemEl.innerHTML = `
-      <input type="checkbox" id="${item.id}" ${isChecked ? "checked" : ""} aria-label="${item.title}">
-      <div class="checklist-content">
-        <div class="checklist-title">${item.title}</div>
-        <div class="checklist-desc">${item.desc}</div>
-      </div>
-      <span class="checklist-badge">${item.category}</span>
-    `;
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.id = item.id;
+    checkbox.checked = isChecked;
+    checkbox.setAttribute("aria-label", item.title);
 
-    const checkbox = itemEl.querySelector("input");
+    const content = document.createElement("div");
+    content.className = "checklist-content";
+
+    const label = document.createElement("label");
+    label.className = "checklist-title";
+    label.htmlFor = item.id;
+    label.textContent = item.title;
+
+    const desc = document.createElement("div");
+    desc.className = "checklist-desc";
+    desc.textContent = item.desc;
+
+    content.append(label, desc);
+
+    const badge = document.createElement("span");
+    badge.className = "checklist-badge";
+    badge.textContent = item.category;
+
     checkbox.addEventListener("change", (e) => {
-      savedState[item.id] = e.target.checked;
-      localStorage.setItem("ufabc_checklist_progress", JSON.stringify(savedState));
+      const currentState = lerChecklistSalvo();
+      currentState[item.id] = e.target.checked;
+      localStorage.setItem("ufabc_checklist_progress", JSON.stringify(currentState));
       itemEl.classList.toggle("completed", e.target.checked);
       updateProgressDisplay();
     });
 
+    itemEl.append(checkbox, content, badge);
     container.appendChild(itemEl);
   });
 
-  const showMore = document.getElementById("showMoreChecklist");
-  if (showMore) {
-    showMore.addEventListener("click", () => {
-      const expanded = showMore.getAttribute("aria-expanded") === "true";
-      container.querySelectorAll(".checklist-item").forEach((item, index) => {
-        if (index >= 3) item.hidden = expanded;
-      });
-      showMore.setAttribute("aria-expanded", String(!expanded));
-      showMore.textContent = expanded ? "Mostrar todos os passos" : "Mostrar menos passos";
-    });
-  }
   updateProgressDisplay();
 }
 
 function updateProgressDisplay() {
-  const savedState = JSON.parse(localStorage.getItem("ufabc_checklist_progress") || "{}");
+  const savedState = lerChecklistSalvo();
   const total = CHECKLIST_ITEMS.length;
-  const completed = Object.values(savedState).filter(Boolean).length;
+  const completed = CHECKLIST_ITEMS.filter(item => Boolean(savedState[item.id])).length;
   const percentage = Math.round((completed / total) * 100);
 
-  const fillEl = document.getElementById("heroProgressFill");
   const textEl = document.getElementById("heroProgressText");
   const subEl = document.getElementById("heroProgressSub");
-
-  if (fillEl) fillEl.style.width = `${percentage}%`;
-  if (textEl) textEl.textContent = `${completed}/${total} Concluídos (${percentage}%)`;
-
   const trailText = document.getElementById("trailProgressText");
   const trailFill = document.getElementById("trailProgressFill");
+
+  if (textEl) textEl.textContent = `${completed} de ${total} passos concluídos`;
   if (trailText) trailText.textContent = `${completed} de ${total} passos concluídos`;
   if (trailFill) trailFill.style.width = `${percentage}%`;
+
   if (subEl) {
     if (percentage === 100) {
-      subEl.textContent = "Você marcou todos os passos desta lista";
+      subEl.textContent = " · Todos os passos concluídos";
     } else if (percentage >= 50) {
-      subEl.textContent = "Status: Mais da metade do acolhimento concluído";
+      subEl.textContent = " · Mais da metade do acolhimento concluído";
     } else {
-      subEl.textContent = "Status: Etapas iniciais em andamento";
+      subEl.textContent = " · Etapas iniciais em andamento";
     }
   }
+
   refreshNextAction();
 }
 
 /* ==========================================================================
-   2b. PRÓXIMA AÇÃO (ORIENTAÇÃO POR TAREFA, NÃO POR ASSUNTO)
+   2b. PROXIMA ACAO (ORIENTACAO POR TAREFA)
    ========================================================================== */
 const VIA_STORAGE_KEY = "ufabc_via_ingresso";
 const VIAS_INGRESSO = {
   sisu: { nome: "SiSU (ENEM)" },
   transferencia: { nome: "Transferência externa" },
-  outro: { nome: "Outro processo" }
+  outro: { nome: "Outro processo / não sei" }
 };
 const LINK_CALENDARIOS = "https://prograd.ufabc.edu.br/calendarios";
 const LINK_CONTATOS = "https://prograd.ufabc.edu.br/contatos";
@@ -222,7 +258,7 @@ function lerViaIngresso() {
 }
 
 function proximoPassoPendente() {
-  const savedState = JSON.parse(localStorage.getItem("ufabc_checklist_progress") || "{}");
+  const savedState = lerChecklistSalvo();
   return CHECKLIST_ITEMS.find(item => !savedState[item.id]) || null;
 }
 
@@ -239,9 +275,12 @@ function refreshNextAction() {
   const pendente = proximoPassoPendente();
 
   document.querySelectorAll("#viaSelector [data-via]").forEach(btn => {
-    const ativo = btn.dataset.via === via;
+    const key = btn.dataset.via;
+    const ativo = key === via;
+    const baseLabel = VIAS_INGRESSO[key] ? VIAS_INGRESSO[key].nome : "";
     btn.classList.toggle("active", ativo);
     btn.setAttribute("aria-pressed", String(ativo));
+    btn.textContent = ativo ? `✓ ${baseLabel} · selecionado` : baseLabel;
   });
 
   doneBtn.hidden = !via || via === "outro" || !pendente;
@@ -276,10 +315,8 @@ function refreshNextAction() {
   descEl.textContent = pendente.desc;
   openBtn.textContent = "Abrir este passo";
   if (noteEl) {
-    const restantes = CHECKLIST_ITEMS.filter(item => {
-      const savedState = JSON.parse(localStorage.getItem("ufabc_checklist_progress") || "{}");
-      return !savedState[item.id];
-    }).length;
+    const savedState = lerChecklistSalvo();
+    const restantes = CHECKLIST_ITEMS.filter(item => !savedState[item.id]).length;
     noteEl.textContent = `Via escolhida: ${VIAS_INGRESSO[via].nome}. ${restantes} de ${CHECKLIST_ITEMS.length} passos pendentes.`;
   }
 }
@@ -304,15 +341,13 @@ function initNextAction() {
       window.open(via === "outro" ? LINK_CONTATOS : LINK_CALENDARIOS, "_blank", "noopener");
       return;
     }
-    const itemEl = document.getElementById(`item_${pendente.id}`);
-    if (!itemEl) return;
     irParaPasso(pendente.id);
   });
 
   doneBtn.addEventListener("click", () => {
     const pendente = proximoPassoPendente();
     if (!pendente) return;
-    const savedState = JSON.parse(localStorage.getItem("ufabc_checklist_progress") || "{}");
+    const savedState = lerChecklistSalvo();
     savedState[pendente.id] = true;
     localStorage.setItem("ufabc_checklist_progress", JSON.stringify(savedState));
     const checkbox = document.getElementById(pendente.id);
@@ -323,15 +358,14 @@ function initNextAction() {
       itemEl.classList.remove("is-next");
     }
     updateProgressDisplay();
-    refreshNextAction();
   });
 
   refreshNextAction();
 }
 
 /* ==========================================================================
-   2c. CURSOS: INGRESSO E FORMAÇÃO ESPECÍFICA
-   Fonte: https://prograd.ufabc.edu.br/cursos (consultado em 30/10/2026)
+   3. CURSOS: INGRESSO E FORMACAO ESPECIFICA
+   Fonte: https://prograd.ufabc.edu.br/cursos
    ========================================================================== */
 const CURSOS_INGRESSO = [
   {
@@ -398,6 +432,8 @@ function initCursos() {
   const lista = document.getElementById("courseList");
   if (!lista) return;
 
+  lista.innerHTML = "";
+
   CURSOS_INGRESSO.forEach(curso => {
     const totalFormacoes = curso.grupos.reduce((soma, grupo) => soma + grupo.itens.length, 0);
 
@@ -406,17 +442,37 @@ function initCursos() {
     detalhe.id = `curso_${curso.id}`;
 
     const resumo = document.createElement("summary");
-    const sigla = document.createElement("span");
-    sigla.className = "course-item-name";
-    sigla.textContent = curso.sigla;
-    const nome = document.createElement("span");
-    nome.className = "course-item-full";
-    nome.textContent = curso.nome;
+
+    const marker = document.createElement("span");
+    marker.className = "course-marker";
+    marker.setAttribute("aria-hidden", "true");
+
+    const imgClosed = document.createElement("img");
+    imgClosed.className = "chevron-closed";
+    imgClosed.src = "assets/icon-chevron-closed.svg";
+    imgClosed.alt = "";
+    imgClosed.width = 9;
+    imgClosed.height = 22;
+
+    const imgOpen = document.createElement("img");
+    imgOpen.className = "chevron-open";
+    imgOpen.src = "assets/icon-chevron-open.svg";
+    imgOpen.alt = "";
+    imgOpen.width = 10;
+    imgOpen.height = 21;
+
+    marker.append(imgClosed, imgOpen);
+
+    const titulo = document.createElement("span");
+    titulo.className = "course-item-title";
+    titulo.textContent = `${curso.sigla} · ${curso.nome}`;
+
     const meta = document.createElement("span");
     meta.className = "course-item-meta";
     const rotulo = totalFormacoes === 1 ? "formação" : "formações";
     meta.textContent = `${totalFormacoes} ${rotulo} · ${curso.campi}`;
-    resumo.append(sigla, nome, meta);
+
+    resumo.append(marker, titulo, meta);
 
     const corpo = document.createElement("div");
     corpo.className = "course-item-body";
@@ -428,15 +484,13 @@ function initCursos() {
     linkCurso.target = "_blank";
     linkCurso.rel = "noopener";
     linkCurso.textContent = "Página oficial do curso";
-    linha.append(`${curso.duracao}. `);
-    linha.appendChild(linkCurso);
-
+    linha.append(`${curso.duracao}. `, linkCurso);
     corpo.appendChild(linha);
 
     curso.grupos.forEach(grupo => {
-      const titulo = document.createElement("p");
-      titulo.className = "course-group-title";
-      titulo.textContent = grupo.titulo;
+      const grupoTitulo = document.createElement("p");
+      grupoTitulo.className = "course-group-title";
+      grupoTitulo.textContent = grupo.titulo;
 
       const itens = document.createElement("ul");
       itens.className = "course-tags";
@@ -451,7 +505,7 @@ function initCursos() {
         itens.appendChild(item);
       });
 
-      corpo.append(titulo, itens);
+      corpo.append(grupoTitulo, itens);
     });
 
     detalhe.append(resumo, corpo);
@@ -460,163 +514,564 @@ function initCursos() {
 }
 
 /* ==========================================================================
-   3. MAPAS MENTAIS & FLUXOS ESTILO MERMAID
+   4. POR MODALIDADE & LUGARES NO CAMPUS
    ========================================================================== */
-const MINDMAPS_DATA = {
-  matricula: {
-    title: "1ª matrícula (automática) vs 2ª matrícula (ajuste e prioridades)",
-    caption: "No 1º quadrimestre, o ingressante não escolhe disciplinas; a ProGrad realiza a matrícula automática em turmas introdutórias. A partir do 2º quadrimestre, o estudante escolhe suas turmas e concorre por prioridade regulamentar.",
-    definition: `
-graph TD
-    classDef mainNode fill:#004d40,stroke:#00251a,stroke-width:2px,color:#ffffff;
-    classDef subNode fill:#e8efec,stroke:#00796b,stroke-width:1.5px,color:#14221d;
-    classDef alertNode fill:#fef7e0,stroke:#b06000,stroke-width:1.5px,color:#b06000;
-
-    A[Ingresso SISU na UFABC]:::mainNode --> B[1º quadrimestre letivo]
-    B --> B1[Matrícula 100% automática pela ProGrad]:::subNode
-    B1 --> B2[Turmas predefinidas: FUV, BCC, EHC, etc.]
-    B2 --> B3[Sem risco de perder vaga de calouro]
-
-    A --> C[2º quadrimestre em diante]:::mainNode
-    C --> C1[Fase 1: inscrição pelo SIGAA]:::subNode
-    C1 --> C2[Processamento automático de vagas]
-    
-    C2 --> D{Critérios de prioridade em conflito}:::alertNode
-    D --> P1[1º Curso da disciplina - afinidade]
-    D --> P2[2º Turno oficial do discente]
-    D --> P3[3º Maior coeficiente de progressão - CPk]
-    D --> P4[4º Maior coeficiente de aproveitamento - CA]
-
-    C2 --> E[Resultado do processamento]
-    E --> E1[Deferido: vaga garantida]
-    E --> E2[Indeferido: chutado da turma]
-    E2 --> F[Fase de ajuste e reajuste livre]:::subNode
-`
+const MODALIDADES_CONFIG = {
+  ac: {
+    nome: "Ampla concorrência (AC)",
+    sub: "Sem reserva de vagas",
+    docs: [
+      "Documento de identidade oficial com foto (RG ou CNH)",
+      "Certificado de conclusão do ensino médio",
+      "Histórico escolar completo do ensino médio",
+      "Título de eleitor e comprovante de quitação eleitoral",
+      "Certificado de quitação do serviço militar (homens de 18 a 45 anos)"
+    ],
+    locais: [
+      { nome: "Comissão de homologação", sala: "Atendimento online via SIGAA / E-mail institucional", desc: "Homologação documental e análise de recursos de matrícula de todas as modalidades: comissao.homologacao@ufabc.edu.br." },
+      { nome: "Seção de matrículas e registro acadêmico (ProGrad)", sala: "Campus Santo André - Bloco A, Torre 1, 2º Andar", desc: "Local para retirada de documentos oficiais, declarações de matrícula e certidões acadêmicas." }
+    ]
   },
-  interdisciplinar: {
-    title: "Arquitetura interdisciplinar: do ingresso ao pós-BI",
-    caption: "A UFABC adota o regime em dois ciclos: o primeiro ciclo é o Bacharelado Interdisciplinar (BC&T ou BC&H) ou Licenciatura; o segundo ciclo permite ingressar na formação profissional específica sem prestar novo vestibular.",
-    definition: `
-graph LR
-    classDef entrada fill:#004d40,stroke:#00251a,stroke-width:2px,color:#ffffff;
-    classDef saida fill:#00796b,stroke:#004d40,stroke-width:1.5px,color:#ffffff;
-    classDef posBi fill:#e8efec,stroke:#004d40,stroke-width:1px,color:#14221d;
-
-    BC_T[BC&T: Ciência e Tecnologia]:::entrada --> ENG_AERO[Engenharia Aeroespacial]:::posBi
-    BC_T --> ENG_BIO[Engenharia Biomédica]:::posBi
-    BC_T --> ENG_GES[Engenharia de Gestão]:::posBi
-    BC_T --> ENG_ENE[Engenharia de Energia]:::posBi
-    BC_T --> BCC[Ciência da Computação]:::saida
-    BC_T --> NEURO[Neurociência]:::saida
-    BC_T --> FIS_MAT[Física / Química / Matemática]:::posBi
-
-    BC_H[BC&H: Ciências e Humanidades]:::entrada --> RI[Relações Internacionais]:::saida
-    BC_H --> ECON[Ciências Econômicas]:::posBi
-    BC_H --> POL_PUB[Políticas Públicas]:::saida
-    BC_H --> FILO[Filosofia]:::posBi
-
-    LIC[Licenciaturas Interdisciplinares]:::entrada --> LIC_ESP[Licenciatura em Física/Química/Matemática/Biológicas]:::saida
-`
+  renda: {
+    nome: "Cotas de renda (L1, L2)",
+    sub: "Renda per capita até 1 salário mínimo",
+    docs: [
+      "Todos os documentos básicos da modalidade geral",
+      "Formulário socioeconômico de comprovação de renda preenchido",
+      "Comprovantes de rendimento de todos os membros do grupo familiar (CTPS, holerites, extratos bancários)",
+      "Comprovante de residência atualizado (últimos 3 meses)",
+      "Autodeclaração de pertencimento e documentação de ações afirmativas (se L2)"
+    ],
+    locais: [
+      { nome: "Divisão de assuntos comunitários e permanência (ProAP)", sala: "Campus Santo André - Bloco A, Torre 1, 1º Andar", desc: "Gestão dos auxílios estudantis do PAAE: auxílio-permanência, auxílio-alimentação e auxílio-transporte." },
+      { nome: "Comissão de homologação", sala: "Atendimento preferencialmente online via SIGAA / E-mail institucional", desc: "Análise e homologação documental de todas as modalidades de ingresso (renda, cotas, heteroidentificação, PCD e ações afirmativas): comissao.homologacao@ufabc.edu.br." }
+    ]
   },
-  transferencia: {
-    title: "Transferência interna e mudança de curso de ingresso (Resolução 250)",
-    caption: "Fluxo normativo regido pelo CONSEPE para transferência entre BC&T, BC&H, LCNE e LCH com aproveitamento total do RA e histórico.",
-    definition: `
-graph TD
-    classDef etapa fill:#004d40,stroke:#00251a,stroke-width:2px,color:#ffffff;
-    classDef condicao fill:#fef7e0,stroke:#b06000,stroke-width:1.5px,color:#b06000;
-    classDef acao fill:#e8efec,stroke:#00796b,stroke-width:1.5px,color:#14221d;
-
-    R[Requisitos iniciais]:::condicao --> R1[Estar matriculado há pelo menos 3 quadrimestres]
-    R --> R2[Cursos permitidos: BC&T, BC&H, LCNE, LCH]
-    R --> R3[Tentativa única no histórico institucional]
-
-    R1 --> ED[Publicação do edital pela ProGrad]:::etapa
-    ED --> INS[Inscrição online: curso + turno + campus]:::acao
-    INS --> VAGAS[Vagas remanescentes de evasão e desligamentos]
-
-    VAGAS --> CLASS{Classificação dos candidatos}:::condicao
-    CLASS --> C1[1º Maior índice de afinidade - Ik]
-    CLASS --> C2[2º Maior coeficiente de aproveitamento - CA]
-    CLASS --> C3[3º Maior coeficiente de rendimento - CR]
-
-    CLASS --> HOM[Resultado final e homologação]:::etapa
-    HOM --> EFET[Efetivação: mantém RA e histórico escolar]:::acao
-`
+  pcd: {
+    nome: "Pessoas com deficiência (PCD)",
+    sub: "Acessibilidade e necessidades educacionais",
+    docs: [
+      "Documentação básica de conclusão do ensino médio",
+      "Laudo médico pericial recente com CID da condição de deficiência",
+      "Relatório descritivo de recursos pedagógicos e de acessibilidade necessários"
+    ],
+    locais: [
+      { nome: "NAE - Núcleo de Acessibilidade da UFABC", sala: "Campus Santo André - Bloco A, Torre 1, Sala Térrea (Acesso Rampa)", desc: "Acolhimento de estudantes com deficiência, empréstimo de tecnologia assistiva, intérpretes de Libras e adaptação de material didático." },
+      { nome: "Rotas acessíveis e elevadores", sala: "Bloco A (todas as torres possuem elevadores com identificação sonora e em Braille)", desc: "Conexões planas e rampas nos andares 0, 1 e 2." }
+    ]
   },
-  trancamento: {
-    title: "Trancamento total de matrícula (Resolução 243)",
-    caption: "Suspensão temporária das atividades acadêmicas sem prejuízo de coeficiente nem cômputo para tempo limite de jubilamento.",
-    definition: `
-graph TD
-    classDef normNode fill:#004d40,stroke:#00251a,stroke-width:2px,color:#ffffff;
-    classDef ruleNode fill:#e8efec,stroke:#00796b,stroke-width:1.5px,color:#14221d;
-    classDef warnNode fill:#fef7e0,stroke:#b06000,stroke-width:1.5px,color:#b06000;
-
-    INI[Solicitação de trancamento no SIGAA]:::normNode --> PRAZO{Dentro do prazo do calendário?}:::warnNode
-    
-    PRAZO -->|Sim| REGRAS[Regras de concessão]:::ruleNode
-    PRAZO -->|Não| INDEF[Indeferido: exige justificativa médica ou força maior]
-
-    REGRAS --> L1[Válido exclusivamente para o quadrimestre inteiro]
-    REGRAS --> L2[Limite de até 3 quadrimestres no curso]
-    REGRAS --> L3[Não há reprovação por falta nas turmas]
-
-    REGRAS --> EFEITOS[Efeitos acadêmicos]:::normNode
-    EFEITOS --> E1[Coeficientes CR, CA e CP ficam congelados]
-    EFEITOS --> E2[Não conta para tempo máximo de jubilamento]
-    EFEITOS --> E3[Vínculo permanece ativo sem benefícios de bolsa]
-
-    EFEITOS --> RETORNO[Retorno automático no quadrimestre seguinte]:::ruleNode
-`
+  trans: {
+    nome: "Ações afirmativas",
+    sub: "Transgêneros, indígenas e quilombolas",
+    docs: [
+      "Documentação básica de conclusão de estudos",
+      "Autodeclaração específica da modalidade de ação afirmativa",
+      "Formulário de inclusão e solicitação de uso de nome social no SIGAA / UFABC",
+      "Declaração de pertencimento comunitário (indígenas e quilombolas)"
+    ],
+    locais: [
+      { nome: "Assessoria de diversidade e direitos humanos", sala: "Campus Santo André - Bloco A, Torre 2, 1º Andar", desc: "Apoio e garantia do uso do nome social em chamadas, sistemas e carteirinha sem burocracia." },
+      { nome: "Coletivos e centros acadêmicos", sala: "Campus Santo André: Vivência estudantil / SBC: Térreo", desc: "Espaço de integração comunitária e acolhimento dos estudantes ingressantes." }
+    ]
+  },
+  noturno: {
+    nome: "Ingressante noturno",
+    sub: "Estudante trabalhador",
+    docs: [
+      "Documentação básica de ingresso",
+      "Declaração da empresa com horário de jornada de trabalho (caso solicite permuta ou adaptação de estágio)",
+      "Carteira de trabalho física ou digital"
+    ],
+    locais: [
+      { nome: "Secretaria de atendimento acadêmico do turno noturno", sala: "Campus Santo André - Bloco A, Torre 1, Térreo", desc: "Atendimento estendido até as 21h30 para recebimento de requerimentos de estudantes que trabalham durante o dia." },
+      { nome: "Ponto do fretado noturno", sala: "Partidas programadas logo após o término da última aula das 22h30", desc: "Transporte seguro para integração com linhas de trem e metrô." }
+    ]
   }
 };
 
-let currentMindmapKey = "matricula";
+function initModalidades() {
+  const selectorGrid = document.getElementById("modalidadeSelectorGrid");
+  const docsList = document.getElementById("modDocsList");
+  const docsProgress = document.getElementById("modDocsProgress");
+  const locaisList = document.getElementById("modLocaisList");
+  const toggleL1Btn = document.getElementById("btnToggleL1L2");
+  const closeL1Btn = document.getElementById("btnCloseL1L2");
+  const notaL1Box = document.getElementById("notaL1L2Box");
+  const extrasGrid = document.getElementById("campusExtrasGrid");
+  const toggleExtrasBtn = document.getElementById("btnToggleCampusExtras");
 
-function initMindmaps() {
-  const buttons = document.querySelectorAll(".mindmap-tab-btn");
-  buttons.forEach(btn => {
-    btn.addEventListener("click", () => {
-      buttons.forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      currentMindmapKey = btn.getAttribute("data-map");
-      renderCurrentMindmap();
-    });
-  });
-}
+  if (!selectorGrid) return;
 
-function renderCurrentMindmap() {
-  const container = document.getElementById("mermaidContainer");
-  const titleEl = document.getElementById("mindmapActiveTitle");
-  const captionEl = document.getElementById("mindmapActiveCaption");
-  if (!container) return;
-
-  const mapData = MINDMAPS_DATA[currentMindmapKey];
-  if (!mapData) return;
-
-  if (titleEl) titleEl.textContent = mapData.title;
-  if (captionEl) captionEl.textContent = mapData.caption;
-
-  container.removeAttribute("data-processed");
-  container.innerHTML = mapData.definition;
-
-  if (window.mermaid) {
+  function renderDocs(key, config) {
+    if (!docsList) return;
+    let salvos = {};
     try {
-      window.mermaid.initialize({
-        startOnLoad: false,
-        theme: document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "neutral",
-        securityLevel: "loose"
+      salvos = JSON.parse(localStorage.getItem("ufabc_docs_checklist") || "{}");
+    } catch {
+      salvos = {};
+    }
+    const marcados = salvos[key] || {};
+    docsList.replaceChildren();
+
+    const atualizarProgresso = () => {
+      if (!docsProgress) return;
+      const feitos = config.docs.filter((_, index) => Boolean(marcados[index])).length;
+      docsProgress.textContent = `${feitos} de ${config.docs.length} documentos separados.`;
+    };
+
+    config.docs.forEach((doc, index) => {
+      const item = document.createElement("li");
+      item.className = "doc-item";
+
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.id = `doc_${key}_${index}`;
+      input.checked = Boolean(marcados[index]);
+
+      const text = document.createElement("span");
+      text.textContent = doc;
+
+      label.append(input, text);
+      item.appendChild(label);
+      item.classList.toggle("checked", input.checked);
+
+      input.addEventListener("change", () => {
+        if (input.checked) marcados[index] = true;
+        else delete marcados[index];
+        salvos[key] = marcados;
+        localStorage.setItem("ufabc_docs_checklist", JSON.stringify(salvos));
+        item.classList.toggle("checked", input.checked);
+        atualizarProgresso();
       });
-      window.mermaid.run({ nodes: [container] });
-    } catch (e) {
-      console.error("Erro ao renderizar Mermaid:", e);
+
+      docsList.appendChild(item);
+    });
+
+    atualizarProgresso();
+  }
+
+  function renderDetails(key) {
+    const config = MODALIDADES_CONFIG[key];
+    if (!config) return;
+
+    renderDocs(key, config);
+
+    if (locaisList) {
+      locaisList.replaceChildren();
+      config.locais.forEach(local => {
+        const card = document.createElement("div");
+        card.className = "mod-locais-card";
+
+        const h4 = document.createElement("h4");
+        h4.textContent = local.nome;
+
+        const sala = document.createElement("p");
+        sala.textContent = local.sala;
+
+        const desc = document.createElement("p");
+        desc.textContent = local.desc;
+
+        card.append(h4, sala, desc);
+        locaisList.appendChild(card);
+      });
     }
   }
+
+  selectorGrid.replaceChildren();
+  const keys = Object.keys(MODALIDADES_CONFIG);
+
+  keys.forEach((key, index) => {
+    const item = MODALIDADES_CONFIG[key];
+    const active = index === 0;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `modalidade-card-btn ${active ? "active" : ""}`;
+    btn.setAttribute("role", "radio");
+    btn.setAttribute("aria-checked", String(active));
+    btn.dataset.modKey = key;
+
+    const checkMark = document.createElement("span");
+    checkMark.className = "mod-check-mark";
+    checkMark.setAttribute("aria-hidden", "true");
+    checkMark.textContent = "✓";
+
+    const circle = document.createElement("span");
+    circle.className = "mod-radio-indicator";
+    circle.setAttribute("aria-hidden", "true");
+
+    const textWrap = document.createElement("span");
+    textWrap.className = "mod-card-text";
+
+    const titleEl = document.createElement("span");
+    titleEl.className = "mod-title";
+    titleEl.textContent = item.nome;
+
+    const subEl = document.createElement("span");
+    subEl.className = "mod-subtitle";
+    subEl.textContent = active ? `${item.sub} ·` : item.sub;
+
+    const selectedEl = document.createElement("span");
+    selectedEl.className = "mod-selected-label";
+    selectedEl.textContent = "Selecionado";
+
+    textWrap.append(titleEl, subEl, selectedEl);
+    btn.append(checkMark, circle, textWrap);
+
+    btn.addEventListener("click", () => {
+      selectorGrid.querySelectorAll(".modalidade-card-btn").forEach(b => {
+        const isCurrent = b === btn;
+        const bConfig = MODALIDADES_CONFIG[b.dataset.modKey];
+        b.classList.toggle("active", isCurrent);
+        b.setAttribute("aria-checked", String(isCurrent));
+        const bSub = b.querySelector(".mod-subtitle");
+        if (bSub && bConfig) {
+          bSub.textContent = isCurrent ? `${bConfig.sub} ·` : bConfig.sub;
+        }
+      });
+      renderDetails(key);
+    });
+
+    selectorGrid.appendChild(btn);
+  });
+
+  if (toggleL1Btn && notaL1Box) {
+    toggleL1Btn.addEventListener("click", () => {
+      const isHidden = notaL1Box.hidden;
+      notaL1Box.hidden = !isHidden;
+      toggleL1Btn.setAttribute("aria-expanded", String(isHidden));
+    });
+  }
+
+  if (closeL1Btn && notaL1Box && toggleL1Btn) {
+    closeL1Btn.addEventListener("click", () => {
+      notaL1Box.hidden = true;
+      toggleL1Btn.setAttribute("aria-expanded", "false");
+      toggleL1Btn.focus();
+    });
+  }
+
+  if (toggleExtrasBtn && extrasGrid) {
+    toggleExtrasBtn.addEventListener("click", () => {
+      const willShow = extrasGrid.hidden;
+      extrasGrid.hidden = !willShow;
+      toggleExtrasBtn.setAttribute("aria-expanded", String(willShow));
+      toggleExtrasBtn.textContent = willShow ? "Ocultar locais" : "Ver todos os locais (RU, fretado)";
+    });
+  }
+
+  renderDetails("ac");
 }
 
 /* ==========================================================================
-   4. PERGUNTAS E RESPOSTAS (FAQ ACCORDION)
+   5. NOTAS DE CORTE E CENARIO 2027 (DADOS SIMULADOS)
+   ========================================================================== */
+const NOTAS_CORTE_DATA = {
+  "BC&T": {
+    AC: { 2023: 710, 2024: 722, 2025: 730, 2026: 738, 2027: 730 },
+    L1: { 2023: 685, 2024: 697, 2025: 705, 2026: 713, 2027: 705 },
+    PCD: { 2023: 670, 2024: 682, 2025: 690, 2026: 698, 2027: 690 }
+  },
+  "BC&H": {
+    AC: { 2023: 695, 2024: 707, 2025: 715, 2026: 723, 2027: 715 },
+    L1: { 2023: 670, 2024: 682, 2025: 690, 2026: 698, 2027: 690 },
+    PCD: { 2023: 655, 2024: 667, 2025: 675, 2026: 683, 2027: 675 }
+  },
+  LCH: {
+    AC: { 2023: 665, 2024: 675, 2025: 682, 2026: 690, 2027: 684 },
+    L1: { 2023: 640, 2024: 650, 2025: 657, 2026: 665, 2027: 659 },
+    PCD: { 2023: 625, 2024: 635, 2025: 642, 2026: 650, 2027: 644 }
+  },
+  LCNE: {
+    AC: { 2023: 675, 2024: 685, 2025: 693, 2026: 701, 2027: 695 },
+    L1: { 2023: 650, 2024: 660, 2025: 668, 2026: 676, 2027: 670 },
+    PCD: { 2023: 635, 2024: 645, 2025: 653, 2026: 661, 2027: 655 }
+  },
+  LEILA: {
+    AC: { 2023: 650, 2024: 660, 2025: 668, 2026: 676, 2027: 670 },
+    L1: { 2023: 625, 2024: 635, 2025: 643, 2026: 651, 2027: 645 },
+    PCD: { 2023: 610, 2024: 620, 2025: 628, 2026: 636, 2027: 630 }
+  }
+};
+
+const NOTAS_MOD_NOMES = {
+  AC: "Ampla concorrência",
+  L1: "Cotas de renda (L1)",
+  PCD: "Pessoas com deficiência (PCD)"
+};
+
+function formatarNotaBR(valor) {
+  return Number(valor).toFixed(2).replace(".", ",");
+}
+
+function formatarVariacaoBR(diff) {
+  if (diff === null || diff === undefined) return "—";
+  const absFormatted = formatarNotaBR(Math.abs(diff));
+  if (diff > 0) return `+${absFormatted} pontos`;
+  if (diff < 0) return `−${absFormatted} pontos`;
+  return "0,00 pontos";
+}
+
+function initNotasCorte() {
+  const cursoSelect = document.getElementById("notasCursoSelect");
+  const modSelect = document.getElementById("notasModSelect");
+  const edicoesSelect = document.getElementById("notasEdicoesSelect");
+  const btnConsultar = document.getElementById("btnNotasConsultar");
+  const btnLimpar = document.getElementById("btnNotasLimpar");
+  const btnExportar = document.getElementById("btnNotasExportar");
+  const svgEl = document.getElementById("notasChartSvg");
+  const chartCaptionEl = document.getElementById("notasChartCaption");
+  const summaryValueEl = document.getElementById("notasSummaryValue");
+  const summaryDeltaEl = document.getElementById("notasSummaryDelta");
+  const summaryDescEl = document.getElementById("notasSummaryDesc");
+  const tableCaptionEl = document.getElementById("notasTableCaption");
+  const tableBodyEl = document.getElementById("notasTableBody");
+
+  if (!cursoSelect || !modSelect || !edicoesSelect || !svgEl || !tableBodyEl) return;
+
+  function obterAnosSelecionados() {
+    const val = edicoesSelect.value;
+    if (val === "2024-2027") return [2024, 2025, 2026, 2027];
+    if (val === "2023-2026") return [2023, 2024, 2025, 2026];
+    return [2023, 2024, 2025, 2026, 2027];
+  }
+
+  function renderNotasChart(series, anos) {
+    const svgNS = "http://www.w3.org/2000/svg";
+    svgEl.replaceChildren();
+
+    const valores = anos.map(a => series[a]);
+    const minVal = Math.min(...valores);
+    const maxVal = Math.max(...valores);
+    const yMin = Math.floor((minVal - 1) / 20) * 20;
+    const span = maxVal - yMin;
+    const step = span > 60 ? 20 * Math.ceil(span / 60) : 20;
+    const yMax = yMin + step * 3;
+    const ticks = [yMin, yMin + step, yMin + step * 2, yMax];
+
+    const yTop = 30;
+    const yBottom = 230;
+    const xStart = 90;
+    const xEnd = 530;
+    const xStep = anos.length > 1 ? (xEnd - xStart) / (anos.length - 1) : 0;
+
+    const mapY = val => yBottom - ((val - yMin) / (yMax - yMin)) * (yBottom - yTop);
+    const points = anos.map((ano, idx) => ({
+      ano,
+      val: series[ano],
+      isScenario: ano === 2027,
+      x: anos.length === 1 ? (xStart + xEnd) / 2 : xStart + idx * xStep,
+      y: mapY(series[ano])
+    }));
+
+    const textColor = getComputedStyle(document.documentElement).getPropertyValue("--text-main").trim() || "#14201d";
+    const primaryColor = getComputedStyle(document.documentElement).getPropertyValue("--color-primary").trim() || "#00483b";
+    const accentColor = getComputedStyle(document.documentElement).getPropertyValue("--color-accent").trim() || "#b45309";
+    const surfaceColor = getComputedStyle(document.documentElement).getPropertyValue("--bg-surface").trim() || "#ffffff";
+
+    // Linhas de grade horizontais
+    ticks.forEach(tick => {
+      const y = mapY(tick);
+      const line = document.createElementNS(svgNS, "line");
+      line.setAttribute("x1", "60");
+      line.setAttribute("x2", "560");
+      line.setAttribute("y1", y.toFixed(1));
+      line.setAttribute("y2", y.toFixed(1));
+      line.setAttribute("stroke", "#d7e2de");
+      line.setAttribute("stroke-width", "1.5");
+      svgEl.appendChild(line);
+
+      const label = document.createElementNS(svgNS, "text");
+      label.setAttribute("x", "8");
+      label.setAttribute("y", (y + 5).toFixed(1));
+      label.setAttribute("fill", textColor);
+      label.setAttribute("font-size", "15");
+      label.setAttribute("font-family", "Inter, sans-serif");
+      label.textContent = String(tick);
+      svgEl.appendChild(label);
+    });
+
+    const histPoints = points.filter(p => !p.isScenario);
+    const scenPoint = points.find(p => p.isScenario);
+
+    if (histPoints.length >= 2) {
+      const polyline = document.createElementNS(svgNS, "polyline");
+      polyline.setAttribute("fill", "none");
+      polyline.setAttribute("stroke", primaryColor);
+      polyline.setAttribute("stroke-width", "4");
+      polyline.setAttribute("stroke-linecap", "round");
+      polyline.setAttribute("stroke-linejoin", "round");
+      polyline.setAttribute("points", histPoints.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" "));
+      svgEl.appendChild(polyline);
+    }
+
+    if (scenPoint && histPoints.length >= 1) {
+      const lastHist = histPoints[histPoints.length - 1];
+      const dashed = document.createElementNS(svgNS, "line");
+      dashed.setAttribute("x1", lastHist.x.toFixed(1));
+      dashed.setAttribute("y1", lastHist.y.toFixed(1));
+      dashed.setAttribute("x2", scenPoint.x.toFixed(1));
+      dashed.setAttribute("y2", scenPoint.y.toFixed(1));
+      dashed.setAttribute("stroke", accentColor);
+      dashed.setAttribute("stroke-width", "4");
+      dashed.setAttribute("stroke-dasharray", "8 6");
+      svgEl.appendChild(dashed);
+    }
+
+    points.forEach(p => {
+      if (p.isScenario) {
+        const rect = document.createElementNS(svgNS, "rect");
+        rect.setAttribute("x", (p.x - 8).toFixed(1));
+        rect.setAttribute("y", (p.y - 8).toFixed(1));
+        rect.setAttribute("width", "16");
+        rect.setAttribute("height", "16");
+        rect.setAttribute("fill", surfaceColor);
+        rect.setAttribute("stroke", accentColor);
+        rect.setAttribute("stroke-width", "3");
+        svgEl.appendChild(rect);
+      } else {
+        const circle = document.createElementNS(svgNS, "circle");
+        circle.setAttribute("cx", p.x.toFixed(1));
+        circle.setAttribute("cy", p.y.toFixed(1));
+        circle.setAttribute("r", "6");
+        circle.setAttribute("fill", primaryColor);
+        svgEl.appendChild(circle);
+      }
+
+      const valText = document.createElementNS(svgNS, "text");
+      valText.setAttribute("x", p.x.toFixed(1));
+      valText.setAttribute("y", (p.y - 16).toFixed(1));
+      valText.setAttribute("text-anchor", "middle");
+      valText.setAttribute("fill", p.isScenario ? accentColor : textColor);
+      valText.setAttribute("font-size", "16");
+      valText.setAttribute("font-weight", "700");
+      valText.setAttribute("font-family", "Inter, sans-serif");
+      valText.textContent = String(p.val);
+      svgEl.appendChild(valText);
+
+      const yearText = document.createElementNS(svgNS, "text");
+      yearText.setAttribute("x", p.x.toFixed(1));
+      yearText.setAttribute("y", "262");
+      yearText.setAttribute("text-anchor", "middle");
+      yearText.setAttribute("fill", textColor);
+      yearText.setAttribute("font-size", "15");
+      yearText.setAttribute("font-family", "Inter, sans-serif");
+      yearText.textContent = String(p.ano);
+      svgEl.appendChild(yearText);
+    });
+  }
+
+  function renderNotas() {
+    const curso = cursoSelect.value;
+    const mod = modSelect.value;
+    const anos = obterAnosSelecionados();
+    const series = (NOTAS_CORTE_DATA[curso] && NOTAS_CORTE_DATA[curso][mod]) || NOTAS_CORTE_DATA["BC&T"].AC;
+
+    renderNotasChart(series, anos);
+
+    const histAnos = anos.filter(a => a !== 2027);
+    const firstHist = histAnos[0];
+    const lastHist = histAnos[histAnos.length - 1];
+    const prevHist = histAnos.length >= 2 ? histAnos[histAnos.length - 2] : null;
+    const diffLast = prevHist ? series[lastHist] - series[prevHist] : null;
+
+    if (summaryValueEl) summaryValueEl.textContent = formatarNotaBR(series[lastHist]);
+    if (summaryDeltaEl) {
+      summaryDeltaEl.textContent = diffLast !== null
+        ? `${formatarVariacaoBR(diffLast)} em relação a ${prevHist}`
+        : `Edição de ${lastHist}`;
+    }
+    if (summaryDescEl) {
+      const histText = `Histórico de ${formatarNotaBR(series[firstHist])} a ${formatarNotaBR(series[lastHist])} (${firstHist}–${lastHist}).`;
+      const scenText = anos.includes(2027) ? ` Cenário 2027: ${formatarNotaBR(series[2027])}, simulado.` : "";
+      summaryDescEl.textContent = histText + scenText;
+    }
+
+    if (chartCaptionEl) {
+      chartCaptionEl.textContent = anos.includes(2027)
+        ? `Linha contínua: histórico ${firstHist}–${lastHist}. Linha tracejada com quadrado: cenário 2027 (simulado).`
+        : `Linha contínua: histórico ${firstHist}–${lastHist} (simulado, não oficial).`;
+    }
+
+    if (tableCaptionEl) {
+      tableCaptionEl.textContent = `${curso} · ${NOTAS_MOD_NOMES[mod]} · Chamada regular (dados simulados, não oficiais)`;
+    }
+
+    tableBodyEl.replaceChildren();
+    const anosDesc = [...anos].sort((a, b) => b - a);
+    anosDesc.forEach(ano => {
+      const tr = document.createElement("tr");
+
+      const th = document.createElement("th");
+      th.scope = "row";
+      th.textContent = ano === 2027 ? "2027 (cenário)" : String(ano);
+
+      const tdNota = document.createElement("td");
+      tdNota.textContent = formatarNotaBR(series[ano]);
+
+      const tdVar = document.createElement("td");
+      const prevYear = ano - 1;
+      const diff = anos.includes(prevYear) ? series[ano] - series[prevYear] : null;
+      tdVar.textContent = formatarVariacaoBR(diff);
+
+      const tdTipo = document.createElement("td");
+      tdTipo.textContent = ano === 2027 ? "Cenário · simulado" : "Simulação · não oficial";
+
+      tr.append(th, tdNota, tdVar, tdTipo);
+      tableBodyEl.appendChild(tr);
+    });
+  }
+
+  if (btnConsultar) btnConsultar.addEventListener("click", renderNotas);
+  cursoSelect.addEventListener("change", renderNotas);
+  modSelect.addEventListener("change", renderNotas);
+  edicoesSelect.addEventListener("change", renderNotas);
+
+  if (btnLimpar) {
+    btnLimpar.addEventListener("click", () => {
+      cursoSelect.value = "BC&T";
+      modSelect.value = "AC";
+      edicoesSelect.value = "2023-2027";
+      renderNotas();
+    });
+  }
+
+  if (btnExportar) {
+    btnExportar.addEventListener("click", () => {
+      const curso = cursoSelect.value;
+      const mod = modSelect.value;
+      const anos = obterAnosSelecionados();
+      const series = NOTAS_CORTE_DATA[curso][mod];
+      const linhas = [
+        `# UFABC Ingressa — Simulação de Notas de Corte (dados simulados, não oficiais)`,
+        `# Curso: ${curso} | Modalidade: ${NOTAS_MOD_NOMES[mod]} | Recorte: Santo André / Matutino / SiSU`,
+        `Edicao;Nota de corte;Variacao anual;Tipo de dado`
+      ];
+      [...anos].sort((a, b) => b - a).forEach(ano => {
+        const prev = ano - 1;
+        const diff = anos.includes(prev) ? formatarVariacaoBR(series[ano] - series[prev]) : "-";
+        const tipo = ano === 2027 ? "Cenario simulado" : "Simulacao nao oficial";
+        linhas.push(`${ano};${formatarNotaBR(series[ano])};${diff};${tipo}`);
+      });
+
+      const blob = new Blob(["\uFEFF" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `notas-corte-simulacao-${curso.toLowerCase().replace(/[^a-z0-9]+/g, "")}-${mod.toLowerCase()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  renderNotas();
+}
+
+/* ==========================================================================
+   6. PERGUNTAS E RESPOSTAS (FAQ)
    ========================================================================== */
 const FAQ_DATA = [
   {
@@ -676,40 +1131,41 @@ function initFaq() {
 
   function renderFaq() {
     if (!container) return;
-    container.innerHTML = "";
+    container.replaceChildren();
 
+    const qNorm = normalizeText(queryText);
     const filtered = FAQ_DATA.filter(item => {
       const matchCat = activeCat === "Todas" || item.cat === activeCat;
-      const matchQuery = !queryText || item.q.toLowerCase().includes(queryText.toLowerCase()) || item.a.toLowerCase().includes(queryText.toLowerCase());
+      const matchQuery = !qNorm || normalizeText(item.q).includes(qNorm) || normalizeText(item.a).includes(qNorm);
       return matchCat && matchQuery;
     });
 
     if (filtered.length === 0) {
-      container.innerHTML = `<div style="padding:2rem; text-align:center; color:var(--text-muted);">Nenhuma pergunta encontrada para sua busca.</div>`;
+      const empty = document.createElement("div");
+      empty.style.padding = "2rem";
+      empty.style.textAlign = "center";
+      empty.style.color = "var(--text-muted)";
+      empty.textContent = "Nenhuma pergunta encontrada para sua busca.";
+      container.appendChild(empty);
       return;
     }
 
-    filtered.forEach((item, idx) => {
-      const el = document.createElement("div");
-      el.className = "faq-item";
-      el.innerHTML = `
-        <button class="faq-question-btn" type="button" aria-expanded="false" aria-controls="faq_ans_${idx}">
-          <span><span class="faq-badge">${item.cat}</span>${item.q}</span>
-          <svg class="faq-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
-        </button>
-        <div class="faq-answer-panel" id="faq_ans_${idx}" role="region">
-          ${item.a}
-        </div>
-      `;
+    filtered.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "faq-card";
 
-      const btn = el.querySelector(".faq-question-btn");
-      btn.addEventListener("click", () => {
-        const isOpen = el.classList.contains("open");
-        el.classList.toggle("open", !isOpen);
-        btn.setAttribute("aria-expanded", !isOpen ? "true" : "false");
-      });
+      const badge = document.createElement("span");
+      badge.className = "faq-badge";
+      badge.textContent = item.cat;
 
-      container.appendChild(el);
+      const h3 = document.createElement("h3");
+      h3.textContent = item.q;
+
+      const p = document.createElement("p");
+      p.textContent = item.a;
+
+      card.append(badge, h3, p);
+      container.appendChild(card);
     });
   }
 
@@ -733,189 +1189,7 @@ function initFaq() {
 }
 
 /* ==========================================================================
-   5. ACESSO POR MODALIDADE & LUGARES NO CAMPUS
-   ========================================================================== */
-const MODALIDADES_CONFIG = {
-  ac: {
-    nome: "Ampla concorrência (AC)",
-    sub: "Modalidade geral de ingresso sem reserva de vagas",
-    docs: [
-      "Documento de identidade oficial com foto (RG ou CNH)",
-      "Certificado de conclusão do ensino médio",
-      "Histórico escolar completo do ensino médio",
-      "Título de eleitor e comprovante de quitação eleitoral",
-      "Certificado de quitação do serviço militar (homens de 18 a 45 anos)"
-    ],
-    locais: [
-      { nome: "Comissão de homologação", sala: "Atendimento online via SIGAA / E-mail institucional", desc: "Homologação documental e análise de recursos de matrícula de todas as modalidades: comissao.homologacao@ufabc.edu.br." },
-      { nome: "Seção de matrículas e registro acadêmico (ProGrad)", sala: "Campus Santo André - Bloco A, Torre 1, 2º Andar", desc: "Local para retirada de documentos oficiais, declarações de matrícula e certidões acadêmicas." },
-      { nome: "Restaurante Universitário (RU)", sala: "Campus Santo André: Ao lado do Bloco B / SBC: Térreo do Bloco Beta", desc: "Acesso com carteirinha estudantil. Horários: Almoço (11h às 14h) e Jantar (17h30 às 20h30)." },
-      { nome: "Terminal do fretado intercampi", sala: "Campus Santo André: Estacionamento do Bloco A / SBC: Portaria Principal", desc: "Ônibus direto entre Santo André e São Bernardo." }
-    ]
-  },
-  renda: {
-    nome: "Cotas de renda (L1, L2)",
-    sub: "Renda familiar bruta per capita igual ou inferior a 1 salário mínimo",
-    docs: [
-      "Todos os documentos básicos da modalidade geral",
-      "Formulário socioeconômico de comprovação de renda preenchido",
-      "Comprovantes de rendimento de todos os membros do grupo familiar (CTPS, holerites, extratos bancários)",
-      "Comprovante de residência atualizado (últimos 3 meses)",
-      "Autodeclaração de pertencimento e documentação de ações afirmativas (se L2)"
-    ],
-    locais: [
-      { nome: "Divisão de assuntos comunitários e permanência (ProAP)", sala: "Campus Santo André - Bloco A, Torre 1, 1º Andar", desc: "Gestão dos auxílios estudantis do PAAE: auxílio-permanência, auxílio-alimentação e auxílio-transporte." },
-      { nome: "Comissão de homologação", sala: "Atendimento preferencialmente online via SIGAA / E-mail institucional", desc: "Análise e homologação documental de todas as modalidades de ingresso (renda, cotas, heteroidentificação, PCD e ações afirmativas): comissao.homologacao@ufabc.edu.br." }
-    ]
-  },
-  pcd: {
-    nome: "Pessoas com deficiência (PCD) / acessibilidade",
-    sub: "Candidatos com deficiência e necessidades educacionais especiais",
-    docs: [
-      "Documentação básica de conclusão do ensino médio",
-      "Laudo médico pericial recente com CID da condição de deficiência",
-      "Relatório descritivo de recursos pedagógicos e de acessibilidade necessários"
-    ],
-    locais: [
-      { nome: "NAE - Núcleo de Acessibilidade da UFABC", sala: "Campus Santo André - Bloco A, Torre 1, Sala Térrea (Acesso Rampa)", desc: "Acolhimento de estudantes com deficiência, empréstimo de tecnologia assistiva, intérpretes de Libras e adaptação de material didático." },
-      { nome: "Rotas acessíveis e elevadores", sala: "Bloco A (todas as torres possuem elevadores com identificação sonora e em Braille)", desc: "Conexões planas e rampas nos andares 0, 1 e 2." }
-    ]
-  },
-  trans: {
-    nome: "Ações afirmativas (transgêneros, indígenas e quilombolas)",
-    sub: "Candidatos inscritos nas reservas suplementares de inclusão social",
-    docs: [
-      "Documentação básica de conclusão de estudos",
-      "Autodeclaração específica da modalidade de ação afirmativa",
-      "Formulário de inclusão e solicitação de uso de nome social no SIGAA / UFABC",
-      "Declaração de pertencimento comunitário (indígenas e quilombolas)"
-    ],
-    locais: [
-      { nome: "Assessoria de diversidade e direitos humanos", sala: "Campus Santo André - Bloco A, Torre 2, 1º Andar", desc: "Apoio e garantia do uso do nome social em chamadas, sistemas e carteirinha sem burocracia." },
-      { nome: "Coletivos e centros acadêmicos", sala: "Campus Santo André: Vivência estudantil / SBC: Térreo", desc: "Espaço de integração comunitária e acolhimento dos estudantes ingressantes." }
-    ]
-  },
-  noturno: {
-    nome: "Ingressante noturno / estudante trabalhador",
-    sub: "Estudantes matriculados no turno noturno com jornada de trabalho diurna",
-    docs: [
-      "Documentação básica de ingresso",
-      "Declaração da empresa com horário de jornada de trabalho (caso solicite permuta ou adaptação de estágio)",
-      "Carteira de trabalho física ou digital"
-    ],
-    locais: [
-      { nome: "Secretaria de atendimento acadêmico do turno noturno", sala: "Campus Santo André - Bloco A, Torre 1, Térreo", desc: "Atendimento estendido até as 21h30 para recebimento de requerimentos de estudantes que trabalham durante o dia." },
-      { nome: "Ponto do fretado noturno", sala: "Partidas programadas logo após o término da última aula das 22h30", desc: "Transporte seguro para integração com linhas de trem e metrô." }
-    ]
-  }
-};
-
-function initModalidades() {
-  const selectorGrid = document.getElementById("modalidadeSelectorGrid");
-  const titleEl = document.getElementById("modSelectedTitle");
-  const subEl = document.getElementById("modSelectedSub");
-  const docsList = document.getElementById("modDocsList");
-  const locaisList = document.getElementById("modLocaisList");
-
-  if (!selectorGrid) return;
-
-  const docsProgress = document.getElementById("modDocsProgress");
-
-  // Checklist de documentos: marcação local, sem envio a servidor.
-  function renderDocs(key, config) {
-    if (!docsList) return;
-    const salvos = JSON.parse(localStorage.getItem("ufabc_docs_checklist") || "{}");
-    const marcados = salvos[key] || {};
-    docsList.replaceChildren();
-
-    const atualizarProgresso = () => {
-      if (!docsProgress) return;
-      const feitos = config.docs.filter((_, index) => marcados[index]).length;
-      if (feitos === 0) {
-        docsProgress.textContent = `Nenhum dos ${config.docs.length} documentos marcados ainda.`;
-      } else if (feitos === config.docs.length) {
-        docsProgress.textContent = `Todos os ${config.docs.length} documentos separados. Confira o edital antes de enviar.`;
-      } else {
-        docsProgress.textContent = `${feitos} de ${config.docs.length} documentos separados.`;
-      }
-    };
-
-    config.docs.forEach((doc, index) => {
-      const item = document.createElement("li");
-      item.className = "doc-item";
-      const label = document.createElement("label");
-      const input = document.createElement("input");
-      input.type = "checkbox";
-      input.id = `doc_${key}_${index}`;
-      input.checked = Boolean(marcados[index]);
-      const text = document.createElement("span");
-      text.textContent = doc;
-      label.appendChild(input);
-      label.appendChild(text);
-      item.appendChild(label);
-      item.classList.toggle("checked", input.checked);
-
-      input.addEventListener("change", () => {
-        if (input.checked) marcados[index] = true;
-        else delete marcados[index];
-        salvos[key] = marcados;
-        localStorage.setItem("ufabc_docs_checklist", JSON.stringify(salvos));
-        item.classList.toggle("checked", input.checked);
-        atualizarProgresso();
-      });
-
-      docsList.appendChild(item);
-    });
-
-    atualizarProgresso();
-  }
-
-  function renderDetails(key) {
-    const config = MODALIDADES_CONFIG[key];
-    if (!config) return;
-
-    if (titleEl) titleEl.textContent = config.nome;
-    if (subEl) titleEl.textContent = config.nome;
-    if (subEl) subEl.textContent = config.sub;
-
-    renderDocs(key, config);
-
-    if (locaisList) {
-      locaisList.innerHTML = config.locais.map(l => `
-        <div class="location-item">
-          <div class="loc-name">${l.nome}</div>
-          <div class="loc-room">${l.sala}</div>
-          <div class="loc-desc">${l.desc}</div>
-        </div>
-      `).join("");
-    }
-  }
-
-  selectorGrid.innerHTML = "";
-  Object.keys(MODALIDADES_CONFIG).forEach((key, index) => {
-    const item = MODALIDADES_CONFIG[key];
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `modalidade-card-btn ${index === 0 ? "active" : ""}`;
-    btn.innerHTML = `
-      <div class="mod-title">${item.nome}</div>
-      <div class="mod-subtitle">${item.sub}</div>
-    `;
-
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".modalidade-card-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderDetails(key);
-    });
-
-    selectorGrid.appendChild(btn);
-  });
-
-  renderDetails("ac");
-}
-
-/* ==========================================================================
-   6. SIGLAS ESSENCIAIS DO INGRESSANTE (SEM RUÍDOS COMO SUAP)
+   7. SIGLAS ESSENCIAIS DO INGRESSANTE
    ========================================================================== */
 const ESSENTIAL_SIGLAS = [
   { sigla: "T-P-I", nome: "Teoria, prática, indivíduo", desc: "Métrica semanal da UFABC. Ex: 4-0-4 significa 4 horas de aula teórica com professor e 4 horas semanais esperadas de estudo individual fora da sala.", categoria: "Acadêmico" },
@@ -942,37 +1216,50 @@ function initGlossary() {
 
   function render() {
     if (!container) return;
-    container.innerHTML = "";
+    container.replaceChildren();
 
+    const qNorm = normalizeText(searchTerm);
     const filtered = ESSENTIAL_SIGLAS.filter(item => {
       const matchCat = currentCategory === "Todos" || item.categoria === currentCategory;
-      const matchText = item.sigla.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                        item.nome.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                        item.desc.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchText = !qNorm ||
+        normalizeText(item.sigla).includes(qNorm) ||
+        normalizeText(item.nome).includes(qNorm) ||
+        normalizeText(item.desc).includes(qNorm);
       return matchCat && matchText;
     });
 
     if (filtered.length === 0) {
-      container.innerHTML = `<div style="grid-column: 1/-1; padding: 2rem; text-align: center; color: var(--text-muted);">Nenhum termo encontrado para os critérios selecionados.</div>`;
+      const empty = document.createElement("div");
+      empty.style.gridColumn = "1 / -1";
+      empty.style.padding = "2rem";
+      empty.style.textAlign = "center";
+      empty.style.color = "var(--text-muted)";
+      empty.textContent = "Nenhum termo encontrado para os critérios selecionados.";
+      container.appendChild(empty);
       return;
     }
 
     filtered.forEach(item => {
-      const card = document.createElement("div");
-      card.className = "ui-card";
-      card.innerHTML = `
-        <div class="card-header">
-          <div class="card-icon-wrapper">
-            <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-          </div>
-          <div class="card-title-group">
-            <span class="card-tag">${item.categoria}</span>
-            <h3>${item.sigla}</h3>
-            <div style="font-size:0.8rem; font-weight:600; color:var(--text-main);">${item.nome}</div>
-          </div>
-        </div>
-        <div class="card-body">${item.desc}</div>
-      `;
+      const card = document.createElement("article");
+      card.className = "sigla-card";
+
+      const badge = document.createElement("span");
+      badge.className = "sigla-badge";
+      badge.textContent = item.categoria;
+
+      const code = document.createElement("h3");
+      code.className = "sigla-code";
+      code.textContent = item.sigla;
+
+      const name = document.createElement("div");
+      name.className = "sigla-name";
+      name.textContent = item.nome;
+
+      const desc = document.createElement("p");
+      desc.className = "sigla-desc";
+      desc.textContent = item.desc;
+
+      card.append(badge, code, name, desc);
       container.appendChild(card);
     });
   }
@@ -997,7 +1284,7 @@ function initGlossary() {
 }
 
 /* ==========================================================================
-   7. BUSCA GLOBAL COM MODAL (CTRL + K)
+   8. BUSCA GLOBAL COM MODAL (CTRL + K)
    ========================================================================== */
 function initGlobalSearch() {
   const modalBackdrop = document.getElementById("searchModalBackdrop");
@@ -1025,10 +1312,7 @@ function initGlobalSearch() {
   }
 
   if (searchCloseBtn) searchCloseBtn.addEventListener("click", closeSearch);
-
-  if (searchTriggerBtn) {
-    searchTriggerBtn.addEventListener("click", openSearch);
-  }
+  if (searchTriggerBtn) searchTriggerBtn.addEventListener("click", openSearch);
 
   window.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -1060,18 +1344,22 @@ function initGlobalSearch() {
 
   function renderResults(query) {
     if (!resultsContainer) return;
-    resultsContainer.innerHTML = "";
+    resultsContainer.replaceChildren();
 
     const searchPool = [
       ...CHECKLIST_ITEMS.map(i => ({ title: i.title, desc: i.desc, tab: "tabChecklist", type: "Trilha" })),
-      ...FAQ_DATA.map(f => ({ title: f.q, desc: f.a, tab: "tabFaq", type: "Dúvidas frequentes", faq: true })),
-      ...ESSENTIAL_SIGLAS.map(g => ({ title: `${g.sigla} - ${g.nome}`, desc: g.desc, tab: "tabSiglas", type: "Siglas" })),
-      { title: "Lugares e Documentos por Modalidade", desc: "Acesso direcionado para Ampla Concorrência, Cotas de Renda, Escola Pública e PCD.", tab: "tabModalidades", type: "Modalidades" },
-      { title: "Guia de Bloco A (Campus Santo André)", desc: "Torres 1, 2 e 3 e conexões nos andares 0, 1 e 2.", tab: "tabCampus", type: "Campus" }
+      ...CURSOS_INGRESSO.map(c => ({ title: `${c.sigla} · ${c.nome}`, desc: `${c.campi} — ${c.duracao}`, tab: "tabCursos", type: "Cursos" })),
+      { title: "Notas de corte e cenário 2027", desc: "Consulte edições anteriores por curso e modalidade (dados simulados).", tab: "tabNotas", type: "Notas" },
+      { title: "Lugares e documentos por modalidade", desc: "Checklist para Ampla Concorrência, Cotas de Renda (L1/L2), PCD, Ações Afirmativas e Noturno.", tab: "tabModalidades", type: "Modalidades" },
+      { title: "Restaurante Universitário (RU) e Fretado", desc: "Localização nos campi Santo André e São Bernardo do Campo.", tab: "tabModalidades", type: "Campus" },
+      ...FAQ_DATA.map(f => ({ title: f.q, desc: f.a, tab: "tabFaq", type: "FAQ", faq: true })),
+      ...ESSENTIAL_SIGLAS.map(g => ({ title: `${g.sigla} - ${g.nome}`, desc: g.desc, tab: "tabSiglas", type: "Siglas" }))
     ];
 
-    const q = query.toLowerCase().trim();
-    const matches = searchPool.filter(p => !q || p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)).slice(0, 8);
+    const qNorm = normalizeText(query.trim());
+    const matches = searchPool
+      .filter(p => !qNorm || normalizeText(p.title).includes(qNorm) || normalizeText(p.desc).includes(qNorm))
+      .slice(0, 8);
 
     if (matches.length === 0) {
       const empty = document.createElement("li");
@@ -1086,6 +1374,7 @@ function initGlobalSearch() {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "search-result-item";
+
       const content = document.createElement("span");
       const title = document.createElement("span");
       title.className = "search-result-title";
@@ -1093,39 +1382,34 @@ function initGlobalSearch() {
       const desc = document.createElement("span");
       desc.className = "search-result-desc";
       desc.textContent = `${m.desc.slice(0, 100)}…`;
+      content.append(title, desc);
+
       const type = document.createElement("span");
       type.className = "checklist-badge";
       type.textContent = m.type;
-      content.append(title, desc);
+
       button.append(content, type);
       button.addEventListener("click", () => {
         closeSearch();
-        const tabBtn = document.querySelector(`.nav-item-btn[data-target="${m.tab}"]`);
-        if (tabBtn) {
-          tabBtn.click();
-          if (m.faq) {
-            const allFilter = document.querySelector('.faq-pill-btn[data-cat="Todas"]');
-            const faqInput = document.getElementById("faqSearchInput");
-            if (allFilter) allFilter.click();
-            if (faqInput) {
-              faqInput.value = "";
-              faqInput.dispatchEvent(new Event("input"));
-            }
-            const faqButton = Array.from(document.querySelectorAll(".faq-question-btn"))
-              .find(item => item.textContent.includes(m.title));
-            if (faqButton) {
-              faqButton.click();
-              faqButton.focus();
-              return;
-            }
+        irParaSecao(m.tab);
+        if (m.faq) {
+          const allFilter = document.querySelector('.faq-pill-btn[data-cat="Todas"]');
+          const faqInput = document.getElementById("faqSearchInput");
+          if (allFilter) allFilter.click();
+          if (faqInput) {
+            faqInput.value = "";
+            faqInput.dispatchEvent(new Event("input"));
           }
-          const heading = document.querySelector(`#${m.tab} h2`);
-          if (heading) {
-            heading.tabIndex = -1;
-            heading.focus();
+          const faqCard = Array.from(document.querySelectorAll(".faq-card"))
+            .find(card => card.textContent.includes(m.title));
+          if (faqCard) {
+            faqCard.tabIndex = -1;
+            faqCard.focus();
+            faqCard.scrollIntoView({ block: "center", behavior: "smooth" });
           }
         }
       });
+
       li.appendChild(button);
       resultsContainer.appendChild(li);
     });
@@ -1139,209 +1423,397 @@ function initGlobalSearch() {
 }
 
 /* ==========================================================================
-   8. CONTROLES DE ACESSIBILIDADE E TEMA
+   9. PREFERENCIAS DE ACESSIBILIDADE (MODAL COMPLETO + PERSISTENCIA)
    ========================================================================== */
+const A11Y_STORAGE_KEY = "ufabc_a11y_prefs";
+const DEFAULT_A11Y_PREFS = {
+  fontScale: 100,
+  fontFamily: "padrao",
+  boldText: false,
+  textColor: "verde",
+  textContrast: "padrao",
+  lineHeight: 1.5,
+  letterSpacing: 0,
+  wordSpacing: 0,
+  paragraphSpacing: 0,
+  reducedMotion: false,
+  focusWidth: "padrao",
+  focusColor: "azul",
+  focusOpacity: 100,
+  theme: "claro",
+  screenBg: "verde",
+  invertColors: false,
+  colorIntensity: 100,
+  whiteDim: 0,
+  colorFilter: "nenhum",
+  largeTouch: false,
+  zoom: "100",
+  orientation: "automatica"
+};
+
+const FONT_FAMILIES = {
+  padrao: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+  legibilidade: '"Verdana", "Tahoma", "Inter", sans-serif',
+  serifada: '"Georgia", "Times New Roman", serif'
+};
+
+const TEXT_COLORS = {
+  verde: "#14201d",
+  preto: "#000000",
+  azul: "#0f2a66",
+  marrom: "#4a2b09",
+  branco: "#ffffff"
+};
+
+const SCREEN_BGS = {
+  verde: "#f2f6f4",
+  branco: "#ffffff",
+  creme: "#f7f1db",
+  cinza: "#e5e7eb",
+  azul: "#e5effa"
+};
+
+const FOCUS_RGB = {
+  azul: "18, 82, 184",
+  amarelo: "234, 179, 8",
+  laranja: "194, 65, 12",
+  roxo: "107, 33, 168"
+};
+
+const SCREEN_FILTERS = {
+  nenhum: "transparent",
+  ambar: "rgba(245, 207, 112, 0.22)",
+  azul: "rgba(163, 194, 239, 0.22)",
+  verde: "rgba(167, 217, 181, 0.22)",
+  rosa: "rgba(237, 183, 200, 0.22)"
+};
+
 function initAccessibility() {
-  const btnTheme = document.getElementById("btnToggleTheme");
-  const btnContrast = document.getElementById("btnToggleContrast");
+  const modalBackdrop = document.getElementById("a11yModalBackdrop");
+  const openBtn = document.getElementById("btnOpenA11y");
+  const closeBtn = document.getElementById("btnA11yClose");
+  const doneBtn = document.getElementById("btnA11yDone");
+  const resetBtn = document.getElementById("btnA11yReset");
   const btnFontIncrease = document.getElementById("btnFontIncrease");
   const btnFontDecrease = document.getElementById("btnFontDecrease");
+  const overlayEl = document.getElementById("a11yColorOverlay");
 
-  const currentTheme = localStorage.getItem("ufabc_ui_theme") || "light";
-  document.documentElement.setAttribute("data-theme", currentTheme);
-
-  if (btnTheme) {
-    btnTheme.addEventListener("click", () => {
-      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-      const nextTheme = isDark ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", nextTheme);
-      localStorage.setItem("ufabc_ui_theme", nextTheme);
-      const tabMapas = document.getElementById("tabMapas"); if (tabMapas && tabMapas.classList.contains("active")) {
-        renderCurrentMindmap();
-      }
-    });
-  }
-
-  if (btnContrast) {
-    btnContrast.addEventListener("click", () => {
-      const isHigh = document.documentElement.getAttribute("data-contrast") === "high";
-      document.documentElement.setAttribute("data-contrast", isHigh ? "normal" : "high");
-      btnContrast.classList.toggle("active", !isHigh);
-    });
-  }
-
-  let fontScale = 16;
-  if (btnFontIncrease) {
-    btnFontIncrease.addEventListener("click", () => {
-      if (fontScale < 22) {
-        fontScale += 1;
-        document.documentElement.style.setProperty("--font-base-size", `${fontScale}px`);
-      }
-    });
-  }
-  if (btnFontDecrease) {
-    btnFontDecrease.addEventListener("click", () => {
-      if (fontScale > 13) {
-        fontScale -= 1;
-        document.documentElement.style.setProperty("--font-base-size", `${fontScale}px`);
-      }
-    });
-  }
-}
-
-/* Respostas prontas por padrão; IA local é opcional e requer servidor local. */
-function initChat() {
-  const form = document.getElementById("chatForm");
-  const input = document.getElementById("chatInput");
-  const messages = document.getElementById("chatMessages");
-  const useAI = document.getElementById("chatUseAI");
-  const status = document.getElementById("chatStatus");
-  if (!form || !input || !messages) return;
-
-  const answers = {
-    inicio: {
-      text: "Vamos por partes: comece consultando as orientações oficiais do processo pelo qual você ingressou. Depois, confira o que ainda precisa fazer. Se não encontrar seu processo, peça ajuda à ProGrad.",
-      label: "Consultar orientações de ingresso da ProGrad",
-      url: "https://prograd.ufabc.edu.br/"
-    },
-    matricula: {
-      text: "Os documentos e prazos dependem do processo de ingresso e do edital vigente. O link abaixo é específico para ingresso via SiSU; para outros processos, consulte a página da ProGrad. O protótipo não confirma sua matrícula.",
-      label: "Consultar a página oficial do SiSU na UFABC",
-      url: "https://prograd.ufabc.edu.br/sisu"
-    },
-    aulas: {
-      text: "Para encontrar as datas, consulte o calendário acadêmico oficial e as orientações específicas do seu ingresso. As datas podem mudar.",
-      label: "Consultar calendários oficiais",
-      url: "https://prograd.ufabc.edu.br/calendarios"
-    },
-    apoio: {
-      text: "Você não precisa resolver tudo sozinho. A página de contatos da ProGrad pode ajudar a encontrar o canal adequado. Se a dúvida for sobre uma situação pessoal, procure atendimento humano e não compartilhe dados sensíveis neste protótipo.",
-      label: "Consultar contatos oficiais da ProGrad",
-      url: "https://prograd.ufabc.edu.br/contatos"
-    },
-    estagio: {
-      text: "Ainda não temos informações oficiais sobre estágio nesta base experimental. Consulte a Pró-Reitoria de Graduação ou a coordenação do seu curso para orientações sobre estágio obrigatório e não obrigatório.",
-      label: "Consultar contatos oficiais da ProGrad",
-      url: "https://prograd.ufabc.edu.br/contatos"
-    },
-    desconhecido: {
-      text: "Ainda não sei orientar essa dúvida. Este protótipo reconhece apenas alguns assuntos e não substitui atendimento humano. Tente uma das sugestões ou consulte a ProGrad.",
-      label: "Consultar contatos oficiais da ProGrad",
-      url: "https://prograd.ufabc.edu.br/contatos"
+  let prefs = { ...DEFAULT_A11Y_PREFS };
+  try {
+    const saved = JSON.parse(localStorage.getItem(A11Y_STORAGE_KEY) || "null");
+    if (saved && typeof saved === "object") {
+      prefs = { ...DEFAULT_A11Y_PREFS, ...saved };
     }
-  };
-
-  function appendMessage(author, text) {
-    const message = document.createElement("div");
-    message.className = `chat-message ${author === "Você" ? "chat-user" : "chat-assistant"}`;
-    const name = document.createElement("strong");
-    name.textContent = `${author}: `;
-    message.append(name, document.createTextNode(text));
-    messages.appendChild(message);
-    messages.scrollTop = messages.scrollHeight;
+  } catch {
+    prefs = { ...DEFAULT_A11Y_PREFS };
   }
 
-  function appendSources(sources, mode) {
-    const wrapper = document.createElement("div");
-    wrapper.className = "chat-sources";
-    const heading = document.createElement("strong");
-    heading.textContent = mode === "sem-evidencia" ? "Atendimento:" : "Fontes (base experimental):";
-    wrapper.appendChild(heading);
-    if (mode === "sem-evidencia") {
-      const p = document.createElement("p");
-      p.textContent = "Este protótipo não tem evidência para sua dúvida. Procure atendimento humano.";
-      wrapper.appendChild(p);
-      const link = document.createElement("a");
-      link.href = "https://prograd.ufabc.edu.br/contatos";
-      link.textContent = "Contatos oficiais da ProGrad";
-      wrapper.appendChild(link);
+  let previousFocus = null;
+  const mediaDark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+  function resolveEffectiveTheme() {
+    if (prefs.theme === "escuro") return "dark";
+    if (prefs.theme === "dispositivo") {
+      return mediaDark && mediaDark.matches ? "dark" : "light";
+    }
+    return "light";
+  }
+
+  function applyAndRender() {
+    const root = document.documentElement;
+    const effectiveTheme = resolveEffectiveTheme();
+    root.setAttribute("data-theme", effectiveTheme);
+    root.setAttribute("data-contrast", prefs.textContrast);
+    root.setAttribute("data-a11y-motion", prefs.reducedMotion ? "reduced" : "normal");
+    root.setAttribute("data-a11y-orientation", prefs.orientation);
+
+    const fontFam = FONT_FAMILIES[prefs.fontFamily] || FONT_FAMILIES.padrao;
+    const focusRgb = FOCUS_RGB[prefs.focusColor] || FOCUS_RGB.azul;
+    const focusAlpha = (prefs.focusOpacity / 100).toFixed(2);
+    const focusRgba = `rgba(${focusRgb}, ${focusAlpha})`;
+    const focusPx = prefs.focusWidth === "extragrosso" ? "5px" : prefs.focusWidth === "grosso" ? "4px" : "2px";
+    const previewFocusPx = prefs.focusWidth === "extragrosso" ? "4px" : prefs.focusWidth === "grosso" ? "2px" : "1px";
+
+    root.style.setProperty("--a11y-font-scale", String(prefs.fontScale));
+    root.style.setProperty("--a11y-font-family", fontFam);
+    root.style.setProperty("--a11y-font-weight", prefs.boldText ? "700" : "400");
+    root.style.setProperty("--a11y-line-height", String(prefs.lineHeight));
+    root.style.setProperty("--a11y-letter-spacing", `${prefs.letterSpacing}px`);
+    root.style.setProperty("--a11y-word-spacing", `${prefs.wordSpacing}px`);
+    root.style.setProperty("--a11y-paragraph-spacing", `${prefs.paragraphSpacing}px`);
+    root.style.setProperty("--a11y-focus-width", focusPx);
+    root.style.setProperty("--a11y-focus-color", focusRgba);
+    root.style.setProperty("--a11y-touch-min", prefs.largeTouch ? "54px" : "44px");
+    root.style.setProperty("--a11y-touch-btn-min", prefs.largeTouch ? "56px" : "48px");
+    root.style.setProperty("--a11y-zoom", String(Number(prefs.zoom) / 100));
+
+    // Cor de fundo e cor de texto customizadas em modo claro
+    if (effectiveTheme === "light" && prefs.textContrast !== "maximo") {
+      if (prefs.screenBg !== "verde") {
+        root.style.setProperty("--bg-app", SCREEN_BGS[prefs.screenBg] || "#f2f6f4");
+      } else {
+        root.style.removeProperty("--bg-app");
+      }
+      if (prefs.textColor !== "verde") {
+        root.style.setProperty("--text-main", TEXT_COLORS[prefs.textColor] || "#14201d");
+      } else {
+        root.style.removeProperty("--text-main");
+      }
     } else {
-      sources.forEach(source => {
-        if (!source || typeof source.url !== "string") return;
-        try {
-          const url = new URL(source.url);
-          if (url.protocol !== "https:") return;
-          const item = document.createElement("div");
-          item.className = "chat-source-item";
-          const link = document.createElement("a");
-          link.href = url.href;
-          link.textContent = source.label || "Fonte";
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          const meta = document.createElement("div");
-          meta.className = "chat-source-meta";
-          const tipo = source.source_type === "oficial" ? "Oficial (ProGrad)" : "Material do usuário (Canva)";
-          meta.textContent = `${tipo} · ${source.organization || ""} · verificada em ${source.verified_at || ""}`;
-          item.appendChild(link);
-          item.appendChild(meta);
-          if (mode === "trecho-direto" && source.excerpt) {
-            const excerpt = document.createElement("p");
-            excerpt.className = "chat-source-excerpt";
-            excerpt.textContent = source.excerpt;
-            item.appendChild(excerpt);
-          }
-          wrapper.appendChild(item);
-        } catch { /* ignorar fonte inválida */ }
-      });
+      root.style.removeProperty("--bg-app");
+      root.style.removeProperty("--text-main");
     }
-    messages.appendChild(wrapper);
-    messages.scrollTop = messages.scrollHeight;
+
+    // Filtro visual global: inversao, intensidade, reducao de branco
+    const filters = [];
+    if (prefs.invertColors) filters.push("invert(1) hue-rotate(180deg)");
+    if (prefs.colorIntensity !== 100) filters.push(`saturate(${prefs.colorIntensity / 100})`);
+    if (prefs.whiteDim > 0) filters.push(`brightness(${(100 - prefs.whiteDim * 0.45) / 100})`);
+    root.style.setProperty("--a11y-filter", filters.length ? filters.join(" ") : "none");
+
+    if (overlayEl) {
+      overlayEl.style.backgroundColor = SCREEN_FILTERS[prefs.colorFilter] || "transparent";
+    }
+
+    // Atualizar Previa ao vivo no modal
+    const previewBg = effectiveTheme === "dark" ? "#172822" : (SCREEN_BGS[prefs.screenBg] || "#f1f7f4");
+    const previewText = prefs.textColor === "branco" && effectiveTheme === "light" && prefs.screenBg !== "verde"
+      ? "#14201d"
+      : (effectiveTheme === "dark" && prefs.textColor === "verde" ? "#eef5f2" : (TEXT_COLORS[prefs.textColor] || "#14201d"));
+
+    root.style.setProperty("--previa-bg", previewBg);
+    root.style.setProperty("--previa-text", previewText);
+    root.style.setProperty("--previa-family", fontFam);
+    root.style.setProperty("--previa-weight", prefs.boldText ? "700" : "400");
+    root.style.setProperty("--previa-size", `${Math.round(18 * (prefs.fontScale / 100))}px`);
+    root.style.setProperty("--previa-line-height", String(prefs.lineHeight));
+    root.style.setProperty("--previa-letter-spacing", `${prefs.letterSpacing}px`);
+    root.style.setProperty("--previa-word-spacing", `${prefs.wordSpacing}px`);
+    root.style.setProperty("--previa-paragraph-spacing", `${prefs.paragraphSpacing}px`);
+    root.style.setProperty("--previa-focus-width", previewFocusPx);
+    root.style.setProperty("--previa-focus-color", focusRgba);
+
+    // Sincronizar exibicao dos valores numericos e selecoes do modal
+    const setValText = (id, text) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+    setValText("a11yValFontScale", `${prefs.fontScale} %`);
+    setValText("a11yValLineHeight", prefs.lineHeight.toFixed(1));
+    setValText("a11yValLetterSpacing", `${prefs.letterSpacing} px`);
+    setValText("a11yValWordSpacing", `${prefs.wordSpacing} px`);
+    setValText("a11yValParagraphSpacing", `${prefs.paragraphSpacing} px`);
+    setValText("a11yValFocusOpacity", `${prefs.focusOpacity} %`);
+    setValText("a11yValColorIntensity", `${prefs.colorIntensity} %`);
+    setValText("a11yValWhiteDim", `${prefs.whiteDim} %`);
+
+    document.querySelectorAll("[data-a11y-set]").forEach(btn => {
+      const [key, val] = btn.dataset.a11ySet.split(":");
+      const active = String(prefs[key]) === val;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+
+    const syncSwitch = (id, checked) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.setAttribute("aria-checked", String(checked));
+      const stateEl = btn.querySelector(".a11y-switch-state");
+      if (stateEl) stateEl.textContent = checked ? "Ativado" : "Desativado";
+    };
+    syncSwitch("a11yToggleBold", prefs.boldText);
+    syncSwitch("a11yToggleMotion", prefs.reducedMotion);
+    syncSwitch("a11yToggleInvert", prefs.invertColors);
+    syncSwitch("a11yToggleTouch", prefs.largeTouch);
+
+    localStorage.setItem(A11Y_STORAGE_KEY, JSON.stringify(prefs));
   }
 
-  async function respondWithAI(text, fallbackTopic) {
-    appendMessage("Você", text);
-    if (status) status.textContent = "Consultando a IA local. Isso pode levar alguns instantes…";
-    try {
-      if (location.protocol !== "http:" || !["localhost", "127.0.0.1"].includes(location.hostname)) {
-        throw new Error("Abra o portal pelo servidor local para usar a IA.");
-      }
-      const response = await fetch("/api/chat", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text }), signal: AbortSignal.timeout(120000)
-      });
-      const result = await response.json();
-      if (!response.ok || typeof result.reply !== "string") throw new Error("IA local indisponível.");
-      appendMessage("IA local (experimental)", result.reply);
-      appendSources(result.sources || [], result.mode || "ia-experimental");
-    } catch (error) {
-      const fallback = answers[fallbackTopic] || answers.desconhecido;
-      console.warn("[chat] IA local indisponível:", error && error.message ? error.message : error);
-      appendMessage("Orientação", `A IA local não respondeu agora. Resposta pronta: ${fallback.text}`);
-      appendSources([], "sem-evidencia");
-    } finally {
-      if (status) status.textContent = "";
+  function stepPreference(key, delta) {
+    if (key === "fontScale") {
+      prefs.fontScale = Math.min(160, Math.max(80, prefs.fontScale + delta));
+    } else if (key === "lineHeight") {
+      prefs.lineHeight = Number(Math.min(2.4, Math.max(1.2, prefs.lineHeight + delta)).toFixed(1));
+    } else if (key === "letterSpacing") {
+      prefs.letterSpacing = Math.min(6, Math.max(0, prefs.letterSpacing + delta));
+    } else if (key === "wordSpacing") {
+      prefs.wordSpacing = Math.min(10, Math.max(0, prefs.wordSpacing + delta));
+    } else if (key === "paragraphSpacing") {
+      prefs.paragraphSpacing = Math.min(24, Math.max(0, prefs.paragraphSpacing + delta));
+    } else if (key === "focusOpacity") {
+      prefs.focusOpacity = Math.min(100, Math.max(20, prefs.focusOpacity + delta));
+    } else if (key === "colorIntensity") {
+      prefs.colorIntensity = Math.min(200, Math.max(40, prefs.colorIntensity + delta));
+    } else if (key === "whiteDim") {
+      prefs.whiteDim = Math.min(80, Math.max(0, prefs.whiteDim + delta));
     }
+    applyAndRender();
   }
 
-  // Assuntos sem cobertura na base: o chat responde com o texto pronto, sem consultar a IA.
-  const semCobertura = new Set(["estagio"]);
+  function openA11yModal() {
+    if (!modalBackdrop) return;
+    previousFocus = document.activeElement;
+    modalBackdrop.classList.add("open");
+    modalBackdrop.setAttribute("aria-hidden", "false");
+    if (closeBtn) closeBtn.focus();
+  }
 
-  function respond(text, topic) {
-    if (useAI && useAI.checked && !semCobertura.has(topic)) {
-      void respondWithAI(text, topic);
+  function closeA11yModal() {
+    if (!modalBackdrop) return;
+    modalBackdrop.classList.remove("open");
+    modalBackdrop.setAttribute("aria-hidden", "true");
+    if (previousFocus && typeof previousFocus.focus === "function") previousFocus.focus();
+  }
+
+  if (openBtn) openBtn.addEventListener("click", openA11yModal);
+  if (closeBtn) closeBtn.addEventListener("click", closeA11yModal);
+  if (doneBtn) doneBtn.addEventListener("click", closeA11yModal);
+
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      prefs = { ...DEFAULT_A11Y_PREFS };
+      applyAndRender();
+    });
+  }
+
+  if (modalBackdrop) {
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeA11yModal();
+    });
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (!modalBackdrop || !modalBackdrop.classList.contains("open")) return;
+    if (e.key === "Escape") {
+      closeA11yModal();
       return;
     }
-    const answer = answers[topic] || answers.desconhecido;
-    appendMessage("Você", text);
-    appendMessage("Orientação", answer.text);
+    if (e.key === "Tab") {
+      const focusable = Array.from(modalBackdrop.querySelectorAll("button, [href], input, select, [tabindex]:not([tabindex='-1'])"))
+        .filter(el => !el.disabled && el.offsetParent !== null);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  document.querySelectorAll("[data-a11y-step]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const [key, deltaStr] = btn.dataset.a11yStep.split(":");
+      stepPreference(key, Number(deltaStr));
+    });
+  });
+
+  document.querySelectorAll("[data-a11y-set]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const [key, val] = btn.dataset.a11ySet.split(":");
+      prefs[key] = val;
+      applyAndRender();
+    });
+  });
+
+  const bindSwitch = (id, prefKey) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      prefs[prefKey] = !prefs[prefKey];
+      applyAndRender();
+    });
+  };
+  bindSwitch("a11yToggleBold", "boldText");
+  bindSwitch("a11yToggleMotion", "reducedMotion");
+  bindSwitch("a11yToggleInvert", "invertColors");
+  bindSwitch("a11yToggleTouch", "largeTouch");
+
+  if (btnFontIncrease) {
+    btnFontIncrease.addEventListener("click", () => stepPreference("fontScale", 10));
+  }
+  if (btnFontDecrease) {
+    btnFontDecrease.addEventListener("click", () => stepPreference("fontScale", -10));
   }
 
-  document.querySelectorAll("[data-chat-topic]").forEach(button => {
-    button.addEventListener("click", () => respond(button.textContent, button.dataset.chatTopic));
+  if (mediaDark && typeof mediaDark.addEventListener === "function") {
+    mediaDark.addEventListener("change", () => {
+      if (prefs.theme === "dispositivo") applyAndRender();
+    });
+  }
+
+  applyAndRender();
+}
+
+/* ==========================================================================
+   10. VLIBRAS (BOTAO FLUTUANTE + INTEGRACAO OFICIAL)
+   ========================================================================== */
+function initVLibras() {
+  const btn = document.getElementById("vlibrasFloatingBtn");
+  const toast = document.getElementById("vlibrasStatusToast");
+  let widgetInitialized = false;
+  let scriptRequested = false;
+
+  function tryInitWidget() {
+    if (widgetInitialized) return true;
+    if (window.VLibras && typeof window.VLibras.Widget === "function") {
+      try {
+        new window.VLibras.Widget("https://vlibras.gov.br/app");
+        widgetInitialized = true;
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  function loadVLibrasScript(onReady) {
+    if (tryInitWidget()) {
+      if (onReady) onReady(true);
+      return;
+    }
+    if (scriptRequested) {
+      if (onReady) onReady(false);
+      return;
+    }
+    scriptRequested = true;
+    const script = document.createElement("script");
+    script.src = "https://vlibras.gov.br/app/vlibras-plugin.js";
+    script.async = true;
+    script.onload = () => {
+      const ok = tryInitWidget();
+      if (onReady) onReady(ok);
+    };
+    script.onerror = () => {
+      if (onReady) onReady(false);
+    };
+    document.body.appendChild(script);
+  }
+
+  window.addEventListener("load", () => {
+    window.setTimeout(() => loadVLibrasScript(), 400);
   });
 
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    const text = input.value.trim();
-    if (!text) return;
-    const query = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-    let topic = "desconhecido";
-    if (/ajuda|contato|apoio|atendimento/.test(query)) topic = "apoio";
-    else if (/estagio|estagios|emprego|trabalho/.test(query)) topic = "estagio";
-    else if (/matricula|documento|edital|sisu|cota/.test(query)) topic = "matricula";
-    else if (/aula|calendario|data|quadrimestre/.test(query)) topic = "aulas";
-    else if (/comec|primeiro|inicio|perdid|orienta/.test(query)) topic = "inicio";
-    input.value = "";
-    respond(text, topic);
-  });
+  if (btn) {
+    btn.addEventListener("click", () => {
+      loadVLibrasScript((ok) => {
+        const accessBtn = document.querySelector("[vw-access-button]");
+        if (accessBtn && (ok || widgetInitialized)) {
+          accessBtn.click();
+          return;
+        }
+        if (toast) {
+          toast.textContent = "Tradutor VLibras indisponível no modo offline; requer conexão com vlibras.gov.br.";
+          toast.hidden = false;
+          window.setTimeout(() => {
+            toast.hidden = true;
+          }, 4500);
+        }
+      });
+    });
+  }
 }

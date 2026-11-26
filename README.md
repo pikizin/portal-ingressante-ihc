@@ -32,26 +32,26 @@ O projeto foi construído e avaliado com base em três pilares teóricos da áre
 
 ## 2. Funcionalidades da Interface
 
-- **Início com Orientação por Tarefa:**
+- **Início (Orientação por Tarefa):**
   - Três entradas direcionadas: *"Vou começar agora"* (foco imediato no primeiro passo pendente da trilha), *"Já enviei os documentos"* (vai direto para a conferência por modalidade) e *"Tenho uma dúvida"* (abre o FAQ).
-  - Cartão contextual de **Próxima Ação**, que adapta as orientações conforme a via de ingresso (SiSU, Transferência ou outros).
-- **Trilha do Ingressante (8 passos):**
-  - Passo a passo interativo das tarefas essenciais do calouro.
-  - Barra de progresso dinâmica com salvamento local no navegador (`localStorage`).
-- **Catálogo de Cursos & Regime Quadrimestral:**
-  - Apresentação dos 5 cursos de ingresso (BC&T, BC&H, LCH, LCNE, LEiLa) e suas 29 formações específicas divididas por campi (Santo André e São Bernardo do Campo).
-  - Links oficiais diretos com segurança (`rel="noopener"`).
-  - Explicação didática da dinâmica dos três quadrimestres letivos por ano.
-- **Documentos por Modalidade de Ingresso:**
-  - Checklist estruturado por cota (Ampla Concorrência, LI-EP, PPI, PcD, Renda, Transgênero).
-  - Marcador *"já separei"* com contador de progresso e persistência no cliente.
-- **Perguntas Frequentes (FAQ) & Glossário:**
-  - FAQ categorizado por temas críticos (matrícula, auxílios, transporte, alimentação e aulas).
-  - Glossário das siglas acadêmicas indispensáveis.
-- **Busca Global Instantânea (`Ctrl + K`):**
-  - Modal com índice rápido construído no navegador para localizar termos, guias e cursos instantaneamente.
-- **Painel Teórico IHC:**
-  - Seção dedicada mapeando como as 10 heurísticas de Nielsen, os princípios de Norman e as diretrizes WCAG foram aplicados nas telas do protótipo.
+  - Cartão contextual de **Sua próxima ação**, que adapta as orientações conforme a via de ingresso (SiSU, Transferência externa ou Outro processo).
+- **Trilha do ingressante (8 passos):**
+  - Checklist interativo das etapas essenciais do ingresso ao primeiro quadrimestre, com atalhos de orientação, barra de progresso dinâmica e salvamento local no navegador (`localStorage`).
+- **Cursos e como se entra:**
+  - Apresentação dos 5 cursos de ingresso (`BC&T`, `BC&H`, `LCH`, `LCNE` e `LEILA`) e suas 29 formações específicas organizadas em acordeões por campi (Santo André e São Bernardo do Campo) com links oficiais (`rel="noopener"`).
+  - Explicação didática do regime de três quadrimestres letivos por ano e das formas de ingresso (SiSU, PROEP-ABC, vagas olímpicas, transferência externa e egressos interdisciplinares).
+- **Por modalidade:**
+  - Seleção de perfil por modalidade de ingresso: **Ampla concorrência (AC)**, **Cotas de renda (L1, L2)**, **Pessoas com deficiência (PCD)**, **Ações afirmativas** e **Ingressante noturno**.
+  - Checklist de documentos exigidos com contador de progresso em `localStorage`, nota explicativa para L1/L2 e locais físicos de referência no campus (incluindo RU e terminal do fretado intercampi).
+- **Notas de corte (cenário simulado 2027):**
+  - Consulta interativa de histórico 2023–2026 e cenário simulado para 2027 por curso de ingresso, modalidade (`AC`, `L1`, `PCD`) e intervalo de edições, com gráfico SVG, cartão-resumo, tabela comparativa e exportação da simulação.
+- **Dúvidas frequentes (FAQ) e Siglas essenciais:**
+  - FAQ com busca textual por palavra-chave e filtros por categoria (`Todas`, `Matrícula`, `Aulas`, `Fretado`, `RU`, `Trocas`).
+  - Glossário de siglas essenciais filtrável por `Todos`, `Acadêmico`, `Cursos` e `Campus`.
+- **Acessibilidade, Busca Global (`Ctrl K`) e VLibras:**
+  - Modal **Preferências de acessibilidade** com controles de Texto, Foco e movimento, Cor e tela, e Toque, zoom e orientação com prévia ao vivo e persistência local.
+  - Busca global instantânea (`Ctrl K`) para navegar diretamente para guias, siglas, cursos e perguntas.
+  - Botão flutuante **VLibras** integrado ao tradutor em Língua Brasileira de Sinais.
 
 ---
 
@@ -65,11 +65,16 @@ O projeto foi construído e avaliado com base em três pilares teóricos da áre
 ## 4. Estrutura do Repositório
 
 ```text
-├── index.html          # Estrutura semântica e acessível do portal
-├── app.css             # Estilização completa, temas claro/escuro e alto contraste
-├── app.js              # Lógica de interface, catálogo de cursos, busca e persistência
-├── README.md           # Apresentação do projeto e instruções de uso
-└── .gitignore          # Regras de exclusão de arquivos de desenvolvimento
+├── index.html                    # Estrutura semântica e acessível do portal
+├── app.css                       # Estilização completa, temas e controles de acessibilidade
+├── app.js                        # Lógica de interface, cursos, notas simuladas, busca e persistência
+├── assets/                       # Recursos estáticos locais da interface
+│   ├── vlibras-btn.png           # Ícone do botão flutuante VLibras
+│   ├── icon-search.svg           # Ícone da busca global
+│   ├── icon-chevron-closed.svg   # Marcador de acordeão fechado
+│   └── icon-chevron-open.svg     # Marcador de acordeão aberto
+├── README.md                     # Apresentação do projeto e instruções de uso
+└── .gitignore                    # Regras de exclusão de arquivos de desenvolvimento
 ```
 
 ---
@@ -96,10 +101,14 @@ Em seguida, acesse no navegador: `http://localhost:8080` (ou a porta informada).
 
 ---
 
-## 6. Publicação do MVP (GitHub Pages)
+## 6. Publicação (Vercel e GitHub Pages)
 
-Como a aplicação é 100% estática, a publicação pode ser realizada no GitHub Pages sem etapas adicionais:
+Como a aplicação é 100% estática (`index.html`, `app.css`, `app.js` e `assets/`), ela pode ser publicada diretamente sem etapa de build na **Vercel** ou no **GitHub Pages**:
 
+### Vercel
+- Conecte o repositório ao projeto na Vercel (framework `Other` / `null`, diretório raiz `/`) ou publique via Vercel CLI / plugin MCP apontando para os arquivos estáticos da raiz.
+
+### GitHub Pages
 1. No repositório no GitHub, acesse **Settings > Pages**.
 2. Em **Build and deployment > Source**, selecione **Deploy from a branch**.
 3. Escolha a branch `main` e a pasta `/ (root)`.

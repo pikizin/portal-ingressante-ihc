@@ -3,169 +3,122 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Protótipo do Portal do ingressante UFABC - Projeto da disciplina Interação Humano-Computador (IHC)">
-  <title>UFABC Ingressante // Hub Interativo de Acolhimento</title>
-  <link rel="stylesheet" href="app.css">
-  <!-- Mermaid local offline -->
-  <!-- <script src="mermaid.min.js"></script> -->
+  <meta name="description" content="UFABC Ingressa — Portal do ingressante da Universidade Federal do ABC. Protótipo interativo desenvolvido na disciplina de Interação Humano-Computador (IHC).">
+  <title>UFABC Ingressa — Portal do ingressante</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css?v=20261126a">
 </head>
 <body>
+  <div id="a11yColorOverlay" class="a11y-color-overlay" aria-hidden="true"></div>
   <a class="skip-link" href="#mainContent">Ir para o conteúdo principal</a>
 
   <!-- CABEÇALHO DA APLICAÇÃO -->
   <header class="app-header" role="banner">
-    <div class="brand-section">
-      <span class="brand-logo-badge">UFABC</span>
-      <div class="brand-title">
-        Portal do ingressante
-        <span class="brand-subtitle">Hub de acolhimento e vida acadêmica</span>
-      </div>
-    </div>
+    <button type="button" class="brand-home-btn" id="brandHomeBtn" aria-label="UFABC Ingressa — Ir para o início">
+      <span class="brand-ufabc">UFABC</span>
+      <span class="brand-ingressa">Ingressa</span>
+    </button>
 
     <div class="header-controls">
-      <!-- Gatilho de Busca Global (Ctrl+K) -->
       <button class="search-trigger-btn" id="searchTriggerBtn" type="button" aria-label="Abrir busca global">
-        <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        <span>Buscar guias, siglas, dúvidas...</span>
+        <img src="assets/icon-search.svg" alt="" width="20" height="20">
+        <span class="search-trigger-placeholder">Buscar guias, siglas, dúvidas</span>
         <span class="kbd-shortcut">Ctrl K</span>
       </button>
 
-      <!-- Barra de Acessibilidade (WCAG 2.1) -->
-      <div class="a11y-group" role="group" aria-label="Controles de acessibilidade">
-        <button class="icon-btn" id="btnFontDecrease" type="button" title="Diminuir tamanho da fonte" aria-label="Diminuir fonte">A-</button>
-        <button class="icon-btn" id="btnFontIncrease" type="button" title="Aumentar tamanho da fonte" aria-label="Aumentar fonte">A+</button>
-        <button class="icon-btn" id="btnToggleContrast" type="button" title="Alternar alto contraste" aria-label="Alto contraste">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"></path></svg>
-        </button>
-        <button class="icon-btn" id="btnToggleTheme" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema">
-          <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-        </button>
-      </div>
+      <button class="header-text-btn" id="btnFontDecrease" type="button" title="Diminuir tamanho do texto" aria-label="Diminuir tamanho do texto">A−</button>
+      <button class="header-text-btn" id="btnFontIncrease" type="button" title="Aumentar tamanho do texto" aria-label="Aumentar tamanho do texto">A+</button>
+      <button class="header-a11y-btn" id="btnOpenA11y" type="button" aria-haspopup="dialog" aria-controls="a11yModalBackdrop">Acessibilidade</button>
     </div>
   </header>
 
   <!-- CONTAINER PRINCIPAL -->
-  <div class="app-container">
+  <div class="app-container" id="appShell">
 
     <!-- NAVEGAÇÃO LATERAL -->
     <aside class="app-sidebar" role="navigation" aria-label="Menu principal de navegação">
-      <div>
-        <div class="nav-section-title">Acolhimento e fluxos</div>
-        <ul class="nav-list">
-          <li>
-            <button class="nav-item-btn active" aria-current="page" data-target="tabHome">
-              <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path></svg>
-              <span>Início</span>
-            </button>
-          </li>
-          <li>
-            <button class="nav-item-btn" data-target="tabChecklist">
-              <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-              <span>Trilha do ingressante</span>
-            </button>
-          </li>
-          <li>
-            <button class="nav-item-btn" data-target="tabCursos">
-              <svg viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"></path></svg>
-              <span>Cursos e como se entra</span>
-            </button>
-          </li>
-          <li>
-            <button class="nav-item-btn" data-target="tabModalidades">
-              <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-              <span>Por modalidade</span>
-            </button>
-          </li>
-          <li>
-            <button class="nav-item-btn" data-target="tabFaq">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-              <span>Dúvidas frequentes (FAQ)</span>
-            </button>
-          </li>
-        </ul>
-      </div>
-
-      <div>
-        <div class="nav-section-title">Orientações e teoria</div>
-        <ul class="nav-list">
-          <li>
-            <button class="nav-item-btn" data-target="tabSiglas">
-              <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-              <span>Siglas essenciais</span>
-            </button>
-          </li>
-          <li>
-            <button class="nav-item-btn" data-target="tabCampus">
-              <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-              <span>Guia dos campi</span>
-            </button>
-          </li>
-          <li>
-            <button class="nav-item-btn" data-target="tabIhc">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-              <span>Painel IHC (showcase)</span>
-              <span class="ihc-pill-badge">IHC</span>
-            </button>
-          </li>
-        </ul>
-      </div>
+      <ul class="nav-list">
+        <li>
+          <button type="button" class="nav-item-btn active" aria-current="page" data-target="tabHome">
+            <span>Início</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-item-btn" data-target="tabChecklist">
+            <span>Trilha do ingressante</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-item-btn" data-target="tabCursos">
+            <span>Cursos e como se entra</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-item-btn" data-target="tabModalidades">
+            <span>Por modalidade</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-item-btn" data-target="tabNotas">
+            <span>Notas de corte</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-item-btn" data-target="tabFaq">
+            <span>Dúvidas frequentes (FAQ)</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-item-btn" data-target="tabSiglas">
+            <span>Siglas essenciais</span>
+          </button>
+        </li>
+      </ul>
     </aside>
 
     <!-- ÁREA DE CONTEÚDO PRINCIPAL -->
-      <main class="app-main" id="mainContent" tabindex="-1" role="main">
+    <main class="app-main" id="mainContent" tabindex="-1" role="main">
 
-      <!-- TELA INICIAL: POR ONDE COMEÇAR -->
-      <section class="content-section active" id="tabHome" aria-labelledby="homeHeading">
-
-        <!-- BANNER DE BOAS-VINDAS & STATUS DE PROGRESSO -->
-        <section class="hero-banner" aria-labelledby="heroTitle">
-          <div class="hero-text">
-            <h1 id="heroTitle">Boas-vindas à UFABC!</h1>
-            <p>Você não precisa entender tudo agora. Comece por uma dúvida ou pelo próximo passo da sua jornada.</p>
-          </div>
-          <div class="hero-progress-card" aria-live="polite">
-            <div class="progress-header">
-              <span>Sua trilha, no seu ritmo</span>
-              <span id="heroProgressText">0/8 Concluídos (0%)</span>
-            </div>
-            <div class="progress-bar-track">
-              <div class="progress-bar-fill" id="heroProgressFill"></div>
-            </div>
-            <div class="progress-subtitle" id="heroProgressSub">Status: Primeiros passos em andamento</div>
-          </div>
-        </section>
+      <!-- TELA 1: INÍCIO -->
+      <section class="content-section active" id="tabHome" aria-labelledby="heroTitle">
+        <div class="hero-banner">
+          <h1 id="heroTitle">Boas-vindas ao UFABC Ingressa!</h1>
+          <p class="hero-desc">Você não precisa entender tudo agora. Comece por uma dúvida ou pelo próximo passo da sua jornada.</p>
+          <p class="hero-progress-inline" aria-live="polite">
+            <strong id="heroProgressText">0 de 8 passos concluídos</strong><span id="heroProgressSub"> · Etapas iniciais em andamento</span>
+          </p>
+        </div>
 
         <div class="section-heading">
           <h2 id="homeHeading">Por onde você quer começar?</h2>
-          <p>São três entradas possíveis. Escolha a que parece mais com a sua situação agora; você pode trocar depois.</p>
+          <p class="section-lead">São três entradas possíveis. Escolha a que parece mais com a sua situação agora; você pode trocar depois.</p>
         </div>
 
-        <div class="home-choices-list" role="group" aria-label="Escolha por onde começar">
-          <button type="button" class="home-choice-item is-primary" data-home-choice="comecar">
-            <div class="home-choice-content">
-              <div class="home-choice-header">
-                <span class="home-choice-badge">Principal</span>
-                <span class="home-choice-title">Vou começar agora</span>
-              </div>
+        <div class="home-choices-cards" role="group" aria-label="Escolha por onde começar">
+          <button type="button" class="home-choice-card" data-home-choice="comecar">
+            <span class="home-choice-content">
+              <span class="home-choice-title">Vou começar agora</span>
               <span class="home-choice-desc">Ir direto para o primeiro passo pendente da trilha de acolhimento.</span>
-            </div>
-            <svg class="home-choice-arrow" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </span>
+            <span class="home-choice-arrow" aria-hidden="true">›</span>
           </button>
 
-          <button type="button" class="home-choice-item" data-home-choice="documentos">
-            <div class="home-choice-content">
+          <button type="button" class="home-choice-card" data-home-choice="documentos">
+            <span class="home-choice-content">
               <span class="home-choice-title">Já enviei os documentos</span>
               <span class="home-choice-desc">Conferir a lista de documentos por modalidade de ingresso.</span>
-            </div>
-            <svg class="home-choice-arrow" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </span>
+            <span class="home-choice-arrow" aria-hidden="true">›</span>
           </button>
 
-          <button type="button" class="home-choice-item" data-home-choice="duvida">
-            <div class="home-choice-content">
+          <button type="button" class="home-choice-card" data-home-choice="duvida">
+            <span class="home-choice-content">
               <span class="home-choice-title">Tenho uma dúvida</span>
               <span class="home-choice-desc">Consultar as perguntas frequentes e tirar dúvidas.</span>
-            </div>
-            <svg class="home-choice-arrow" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </span>
+            <span class="home-choice-arrow" aria-hidden="true">›</span>
           </button>
         </div>
 
@@ -186,57 +139,51 @@
         </div>
 
         <div class="home-trail-cta">
-          <button type="button" class="home-trail-btn" data-go-to="tabChecklist">Ver a trilha completa</button>
+          <button type="button" class="home-trail-btn" data-go-to="tabChecklist">Ver a trilha completa (8 passos)</button>
           <p class="home-trail-note">8 passos do ingresso ao primeiro quadrimestre. A lista é pessoal e não confirma matrícula.</p>
         </div>
-
-        <p class="prototype-notice"><strong>Protótipo:</strong> informações, documentos e prazos precisam ser confirmados nas fontes oficiais da UFABC e no edital do seu processo de ingresso.</p>
       </section>
 
-      <!-- TAB 1: TRILHA DO INGRESSANTE -->
+      <!-- TELA 2: TRILHA DO INGRESSANTE -->
       <section class="content-section" id="tabChecklist" aria-labelledby="checklistHeading">
         <div class="section-heading">
-          <h2 id="checklistHeading">Trilha de acolhimento do ingressante</h2>
-          <p>Comece pelos primeiros passos e consulte os demais quando precisar. Esta lista é pessoal e não confirma sua matrícula.</p>
+          <h2 id="checklistHeading" class="page-title">Trilha de acolhimento do ingressante</h2>
+          <p class="section-lead">Comece pelos primeiros passos e consulte os demais quando precisar. Esta lista é pessoal e não confirma sua matrícula.</p>
         </div>
 
         <div class="trail-progress" aria-live="polite">
-          <span id="trailProgressText">0 de 8 passos concluídos</span>
+          <span class="trail-progress-label" id="trailProgressText">0 de 8 passos concluídos</span>
           <div class="trail-progress-track">
             <div class="trail-progress-fill" id="trailProgressFill"></div>
           </div>
         </div>
 
-        <div class="start-actions" aria-label="Encontre orientação">
-          <button type="button" data-go-to="tabModalidades">Preciso conferir documentos</button>
-          <button type="button" data-go-to="tabCursos">Quero entender os cursos</button>
-          <button type="button" data-go-to="tabFaq">Tenho uma dúvida</button>
-          <button type="button" data-go-to="tabCampus">Vou conhecer o campus</button>
+        <div class="start-actions" aria-label="Atalhos de orientação">
+          <button type="button" class="btn-outline-primary" data-go-to="tabModalidades">Preciso conferir documentos</button>
+          <button type="button" class="btn-outline-primary" data-go-to="tabCursos">Quero entender os cursos</button>
+          <button type="button" class="btn-outline-primary" data-go-to="tabFaq">Tenho uma dúvida</button>
+          <button type="button" class="btn-outline-primary" id="btnGoCampus">Vou conhecer o campus</button>
         </div>
-        <p class="prototype-notice"><strong>Protótipo:</strong> informações, documentos e prazos precisam ser confirmados nas fontes oficiais da UFABC e no edital do seu processo de ingresso.</p>
 
         <div class="checklist-container" id="checklistItemsList">
           <!-- Injetado via app.js -->
         </div>
-        <button class="show-more-btn" id="showMoreChecklist" type="button" aria-expanded="false" aria-controls="checklistItemsList">Mostrar todos os passos</button>
+
+        <p class="trail-footer-note">8 passos do ingresso ao primeiro quadrimestre. A lista é pessoal e não confirma matrícula.</p>
       </section>
 
+      <!-- TELA 3: CURSOS E COMO SE ENTRA -->
       <section class="content-section" id="tabCursos" aria-labelledby="cursosHeading">
         <div class="section-heading">
-          <h2 id="cursosHeading">Cursos: você entra em um e se forma em outro</h2>
-          <p>Na UFABC não se entra direto no curso do diploma. Você entra em um <strong>curso de ingresso</strong> e escolhe a <strong>formação específica</strong> durante a graduação.</p>
-        </div>
-
-        <div class="course-callout">
-          <p><strong>Em uma frase:</strong> o curso de ingresso é a porta de entrada — <abbr title="Bacharelado em Ciência e Tecnologia">BC&amp;T</abbr>, <abbr title="Bacharelado em Ciências e Humanidades">BC&amp;H</abbr>, <abbr title="Licenciatura em Ciências Humanas">LCH</abbr>, <abbr title="Licenciatura em Ciências Naturais e Exatas">LCNE</abbr> ou <abbr title="Licenciatura em Educação das Infâncias, Linguagens e Artes">LEILA</abbr>. A formação específica é o que aparece no seu diploma. Quem faz os dois percursos pode sair com dois diplomas.</p>
+          <h2 id="cursosHeading" class="page-title">Cursos: você entra em um e se forma em outro</h2>
+          <p class="section-lead">Na UFABC não se entra direto no curso do diploma. Você entra em um curso de ingresso e escolhe a formação específica durante a graduação.</p>
         </div>
 
         <h3 class="subsection-title">Os cinco cursos de ingresso</h3>
-        <p class="subsection-hint">Abra um curso para ver as formações específicas que ele permite e em qual campus cada uma fica.</p>
         <div class="course-list" id="courseList">
           <!-- Injetado via app.js -->
         </div>
-        <p class="subsection-hint">Além desses, a UFABC oferece a Licenciatura em Educação do Campo – Ciências Humanas e Sociais, com ingresso próprio.</p>
+        <p class="section-lead">Além desses, a UFABC oferece a Licenciatura em Educação do Campo – Ciências Humanas e Sociais, com ingresso próprio.</p>
 
         <h3 class="subsection-title">Como é o ano: três quadrimestres</h3>
         <div class="course-grid">
@@ -260,86 +207,160 @@
 
         <h3 class="subsection-title">Como se entra</h3>
         <ul class="entry-list">
-          <li><strong>SiSU (ENEM)</strong> — a maior parte das vagas. O edital de cada ano define cursos, vagas, cotas e cronograma.</li>
-          <li><strong>PROEP-ABC</strong> — vagas reservadas para egressos de escolas públicas do Grande ABC.</li>
-          <li><strong>Vagas olímpicas</strong> — para premiados em olimpíadas de conhecimento e competições científicas.</li>
-          <li><strong>Transferência externa</strong> — para quem já estuda em outra universidade.</li>
-          <li><strong>Egressos de cursos interdisciplinares</strong> — matrícula em formação específica para quem concluiu um curso interdisciplinar em outra instituição.</li>
+          <li>SiSU (ENEM): a maior parte das vagas.</li>
+          <li>PROEP-ABC: egressos de escolas públicas do Grande ABC.</li>
+          <li>Vagas olímpicas e transferência externa.</li>
+          <li>Egressos de cursos interdisciplinares.</li>
         </ul>
-        <p class="subsection-hint">Todas essas formas têm edital próprio, com regras e prazos que mudam a cada ano. Confira antes de contar com uma delas.</p>
-
-        <h3 class="subsection-title">Bacharelado, engenharia ou licenciatura</h3>
-        <div class="course-grid">
-          <div class="course-card">
-            <h4>Bacharelado</h4>
-            <p>Formação generalista, com base sólida em uma área do conhecimento. É o caso dos bacharelados interdisciplinares e de cursos como Ciência da Computação e Ciências Econômicas.</p>
-          </div>
-          <div class="course-card">
-            <h4>Engenharia</h4>
-            <p>Formação que confere o grau de engenheiro, com projeto pedagógico próprio. Na UFABC as engenharias são formações específicas do BC&amp;T.</p>
-          </div>
-          <div class="course-card">
-            <h4>Licenciatura</h4>
-            <p>Formação para dar aulas no ensino fundamental e médio, na área em que você se formou.</p>
-          </div>
-        </div>
-
-        <div class="source-note">
-          <strong>Fontes:</strong>
-          <a href="https://prograd.ufabc.edu.br/cursos" target="_blank" rel="noopener">ProGrad — Cursos de graduação</a> (cursos de ingresso, formações específicas, campi e duração),
-          <a href="https://prograd.ufabc.edu.br/calendarios" target="_blank" rel="noopener">ProGrad — Calendários</a> (quadrimestres e datas).
-          Verificado em 30/10/2026. Vagas, cotas e cronograma mudam a cada edital: esta página explica a estrutura, não substitui o edital do seu ano.
-        </div>
       </section>
 
-      <!-- TAB 3: ACESSO POR MODALIDADE (LUGARES & DOCUMENTOS) -->
+      <!-- TELA 4: POR MODALIDADE -->
       <section class="content-section" id="tabModalidades" aria-labelledby="modHeading">
         <div class="section-heading">
-          <h2 id="modHeading">Lugares e documentos por modalidade de ingresso</h2>
-          <p>Selecione seu perfil de entrada para descobrir exatamente quais documentos você deve comprovar e onde você deve se dirigir dentro do campus.</p>
+          <h2 id="modHeading" class="page-title">Lugares e documentos por modalidade de ingresso</h2>
+          <p class="section-lead">Selecione seu perfil de entrada para descobrir exatamente quais documentos você deve comprovar e onde você deve se dirigir dentro do campus.</p>
         </div>
 
-        <div class="modalidade-selector-grid" id="modalidadeSelectorGrid">
-          <!-- Botoes de modalidades injetados via app.js -->
+        <div class="modalidade-selector-grid" id="modalidadeSelectorGrid" role="radiogroup" aria-label="Modalidade de ingresso">
+          <!-- Botões de modalidades injetados via app.js -->
         </div>
 
-        <div class="modalidade-details-container">
-          <div class="mod-detail-box">
-            <h3>
-              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-              Documentos exigidos e validação
-            </h3>
-            <p class="docs-progress" id="modDocsProgress" aria-live="polite"></p>
-            <p class="docs-hint">Marque o que você já separou. A marcação fica só neste navegador e não confirma sua matrícula.</p>
-            <ul id="modDocsList" class="docs-checklist" style="list-style:none; padding-left:0; line-height:1.6;">
-              <!-- Documentos injetados -->
-            </ul>
-          </div>
-
-          <div class="mod-detail-box">
-            <h3>
-              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-              Locais físicos de referência no campus
-            </h3>
-            <div id="modLocaisList">
-              <!-- Locais injetados -->
+        <div class="nota-l1-wrapper">
+          <button type="button" class="link-disclosure-btn" id="btnToggleL1L2" aria-expanded="false" aria-controls="notaL1L2Box">O que é L1 e L2?</button>
+          <div class="nota-l1-card" id="notaL1L2Box" hidden>
+            <div class="nota-l1-text">
+              <h4>L1 e L2</h4>
+              <p>Siglas das cotas de renda, que combinam renda familiar, escola pública e autodeclaração. Os critérios exatos estão no edital do seu ano.</p>
             </div>
+            <button type="button" class="nota-l1-close" id="btnCloseL1L2" aria-label="Fechar explicação sobre L1 e L2">✕</button>
+          </div>
+        </div>
+
+        <div class="mod-detail-box">
+          <h3>Documentos exigidos</h3>
+          <p class="docs-progress-line">
+            <strong id="modDocsProgress" aria-live="polite">0 de 5 documentos separados.</strong> A marcação fica só neste aparelho e não confirma sua matrícula.
+          </p>
+          <ul id="modDocsList" class="docs-checklist">
+            <!-- Documentos injetados via app.js -->
+          </ul>
+        </div>
+
+        <h3 class="subsection-title" id="modLocaisHeading">Locais físicos de referência no campus</h3>
+        <div id="modLocaisList" class="mod-locais-stack">
+          <!-- Locais específicos injetados via app.js -->
+        </div>
+
+        <div id="campusExtrasWrapper" class="campus-extras-wrapper">
+          <div id="campusExtrasGrid" class="campus-extras-grid">
+            <div class="campus-extra-card">
+              <h4>Restaurante Universitário (RU)</h4>
+              <p>Campus Santo André: Ao lado do Bloco B / SBC: Térreo do Bloco Beta</p>
+              <p>Acesso com carteirinha estudantil. Horários: Almoço (11h às 14h) e Jantar (17h30 às 20h30).</p>
+            </div>
+            <div class="campus-extra-card">
+              <h4>Terminal do fretado intercampi</h4>
+              <p>Campus Santo André: Estacionamento do Bloco A / SBC: Portaria Principal</p>
+              <p>Ônibus direto entre Santo André e São Bernardo.</p>
+            </div>
+          </div>
+          <div class="campus-extras-action">
+            <button type="button" class="btn-outline-primary" id="btnToggleCampusExtras" aria-expanded="true" aria-controls="campusExtrasGrid">Ocultar locais</button>
           </div>
         </div>
       </section>
 
-      <!-- TAB 4: PERGUNTAS E RESPOSTAS (FAQ) -->
+      <!-- TELA 5: NOTAS DE CORTE -->
+      <section class="content-section" id="tabNotas" aria-labelledby="notasHeading">
+        <div class="section-heading">
+          <div class="notas-title-row">
+            <h2 id="notasHeading" class="page-title">Notas de corte e cenário 2027</h2>
+            <span class="simulado-badge">DADOS SIMULADOS</span>
+          </div>
+          <p class="section-lead">Consulte edições anteriores por curso e modalidade e compare o histórico com um cenário para 2027.</p>
+          <p class="section-lead">Recorte: Santo André • Matutino • SiSU • Chamada regular. Compare sempre o mesmo curso, turno, campus e modalidade.</p>
+        </div>
+
+        <div class="notas-filters-bar">
+          <div class="notas-filter-field">
+            <label for="notasCursoSelect">Curso de ingresso</label>
+            <select id="notasCursoSelect" class="notas-select">
+              <option value="BC&amp;T">BC&amp;T</option>
+              <option value="BC&amp;H">BC&amp;H</option>
+              <option value="LCH">LCH</option>
+              <option value="LCNE">LCNE</option>
+              <option value="LEILA">LEILA</option>
+            </select>
+          </div>
+          <div class="notas-filter-field">
+            <label for="notasModSelect">Modalidade</label>
+            <select id="notasModSelect" class="notas-select notas-select-wide">
+              <option value="AC">AC — Ampla concorrência</option>
+              <option value="L1">L1 — Cotas de renda</option>
+              <option value="PCD">PCD — Pessoas com deficiência</option>
+            </select>
+          </div>
+          <div class="notas-filter-field">
+            <label for="notasEdicoesSelect">Edições</label>
+            <select id="notasEdicoesSelect" class="notas-select">
+              <option value="2023-2027">2023 a 2027</option>
+              <option value="2024-2027">2024 a 2027</option>
+              <option value="2023-2026">2023 a 2026</option>
+            </select>
+          </div>
+          <button type="button" class="btn-solid-primary" id="btnNotasConsultar">Consultar</button>
+        </div>
+
+        <div class="notas-chart-summary">
+          <div class="notas-chart-figure">
+            <svg id="notasChartSvg" class="notas-chart-svg" viewBox="0 0 580 280" role="img" aria-labelledby="notasChartCaption"></svg>
+            <p id="notasChartCaption" class="notas-chart-caption">Linha contínua: histórico 2023–2026. Linha tracejada com quadrado: cenário 2027 (simulado).</p>
+          </div>
+          <div class="notas-summary-card" id="notasSummaryCard" aria-live="polite">
+            <p class="notas-summary-eyebrow">Última edição · 2026</p>
+            <p class="notas-summary-value" id="notasSummaryValue">738,00</p>
+            <p class="notas-summary-delta" id="notasSummaryDelta">+8,00 pontos em relação a 2025</p>
+            <p class="notas-summary-desc" id="notasSummaryDesc">Histórico de 710,00 a 738,00 (2023–2026). Cenário 2027: 730,00, simulado.</p>
+          </div>
+        </div>
+
+        <div class="notas-table-section">
+          <p id="notasTableCaption" class="notas-table-caption">BC&amp;T · Ampla concorrência · Chamada regular (dados simulados, não oficiais)</p>
+          <div class="notas-table-wrap">
+            <table class="notas-table" aria-labelledby="notasTableCaption">
+              <thead>
+                <tr>
+                  <th scope="col">Edição</th>
+                  <th scope="col">Nota de corte (pontos)</th>
+                  <th scope="col">Variação anual</th>
+                  <th scope="col">Tipo de dado</th>
+                </tr>
+              </thead>
+              <tbody id="notasTableBody">
+                <!-- Linhas injetadas via app.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="notas-actions-row">
+          <button type="button" class="btn-outline-primary" id="btnNotasLimpar">Limpar filtros</button>
+          <button type="button" class="btn-outline-primary" id="btnNotasExportar">Exportar simulação</button>
+        </div>
+      </section>
+
+      <!-- TELA 6: DÚVIDAS FREQUENTES (FAQ) -->
       <section class="content-section" id="tabFaq" aria-labelledby="faqHeading">
         <div class="section-heading">
-          <h2 id="faqHeading">Perguntas e respostas de dúvidas comuns</h2>
-          <p>Tire suas dúvidas rápidas sobre início das aulas, sistema de matrículas, transporte e alimentação.</p>
+          <h2 id="faqHeading" class="page-title">Perguntas e respostas de dúvidas comuns</h2>
+          <p class="section-lead">Tire suas dúvidas rápidas sobre início das aulas, sistema de matrículas, transporte e alimentação.</p>
         </div>
 
         <div class="faq-search-box">
           <input type="text" class="filter-input" id="faqSearchInput" placeholder="Buscar por palavra-chave nas dúvidas (ex: matrícula, RU, fretado, reprovação)..." aria-label="Buscar nas perguntas frequentes">
         </div>
 
-        <div class="filter-pills" style="margin-bottom:1.5rem;" role="group" aria-label="Categorias de dúvidas">
+        <div class="filter-pills" role="group" aria-label="Categorias de dúvidas">
           <button class="filter-pill-btn active faq-pill-btn" data-cat="Todas" type="button">Todas</button>
           <button class="filter-pill-btn faq-pill-btn" data-cat="Matrícula" type="button">Matrícula</button>
           <button class="filter-pill-btn faq-pill-btn" data-cat="Aulas" type="button">Aulas</button>
@@ -349,18 +370,18 @@
         </div>
 
         <div class="faq-list-container" id="faqAccordionContainer">
-          <!-- Accordion renderizado via app.js -->
+          <!-- Cards renderizados via app.js -->
         </div>
       </section>
 
-      <!-- TAB 5: SIGLAS ESSENCIAIS -->
+      <!-- TELA 7: SIGLAS ESSENCIAIS -->
       <section class="content-section" id="tabSiglas" aria-labelledby="siglasHeading">
         <div class="section-heading">
-          <h2 id="siglasHeading">Siglas essenciais do ingressante</h2>
-          <p>Apenas as siglas e termos de alto impacto que você realmente precisa dominar desde a primeira semana.</p>
+          <h2 id="siglasHeading" class="page-title">Siglas essenciais do ingressante</h2>
+          <p class="section-lead">Apenas as siglas e termos de alto impacto que você realmente precisa dominar desde a primeira semana.</p>
         </div>
 
-        <div class="filter-bar">
+        <div class="siglas-filter-stack">
           <input type="text" class="filter-input" id="glossarySearchInput" placeholder="Filtrar sigla ou nome (ex: CR, BC&amp;T, Fretado)..." aria-label="Filtrar siglas">
           <div class="filter-pills" role="group" aria-label="Categorias de siglas">
             <button class="filter-pill-btn active glossary-pill-btn" data-category="Todos" type="button">Todos</button>
@@ -370,370 +391,41 @@
           </div>
         </div>
 
-        <div class="cards-grid" id="glossaryCardsContainer">
+        <div class="siglas-grid" id="glossaryCardsContainer">
           <!-- Cards injetados via app.js -->
-        </div>
-      </section>
-
-      <!-- TAB 6: GUIA DOS CAMPI -->
-      <section class="content-section" id="tabCampus" aria-labelledby="campusHeading">
-        <div class="section-heading">
-          <h2 id="campusHeading">Guia dos campi e pontos críticos</h2>
-          <p>Informações de sobrevivência espacial nos campi Santo André e São Bernardo do Campo.</p>
-        </div>
-
-        <div class="cards-grid">
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">Campus Santo André</span>
-                <h3>Estrutura do Bloco A</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              O Bloco A possui 3 torres interconectadas exclusivamente pelos andares <strong>0 (térreo), 1 e 2</strong>. Para transitar entre a Torre 3 e a Torre 1, você deve descer para um desses três andares. O <strong>Bloco B</strong> não tem ligação direta com o Bloco A e possui acesso próprio em frente ao Carrefour.
-            </div>
-            <div class="card-footer">
-              <span class="checklist-badge">Salas de aula e laboratórios</span>
-            </div>
-          </div>
-
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">Transporte gratuito</span>
-                <h3>Fretado intercampi</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              A UFABC oferece serviço gratuito de ônibus fretado interligando os campi Santo André e São Bernardo do Campo durante todos os dias letivos. O embarque requer apresentação da carteirinha estudantil oficial ou atestado de matrícula com documento de identidade.
-            </div>
-            <div class="card-footer">
-              <span class="checklist-badge">Santo André &lt;&gt; SBC</span>
-            </div>
-          </div>
-
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">Alimentação subsidiada</span>
-                <h3>Restaurante Universitário (RU)</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              Refeições completas balanceadas por nutricionistas, com opção vegana e vegetariana diária. O acesso é feito com cartão institucional e compra prévia de créditos no sistema ou guichê local.
-            </div>
-            <div class="card-footer">
-              <span class="checklist-badge">Almoço e jantar</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-            <!-- TAB 7: PAINEL IHC SHOWCASE -->
-      <section class="content-section" id="tabIhc" aria-labelledby="ihcHeading">
-        <div class="section-heading">
-          <h2 id="ihcHeading">Painel teórico: decisões de design e IHC</h2>
-          <p>Mapeamento das 10 Heurísticas de Jakob Nielsen, Princípios de Donald Norman e Diretrizes WCAG 2.2 implementadas no protótipo.</p>
-        </div>
-
-        <h3 class="subsection-title">10 Heurísticas de Usabilidade (Jakob Nielsen)</h3>
-        <div class="cards-grid">
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">Heurística 1</span>
-                <h3>Visibilidade do status do sistema</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              Barras de progresso em tempo real na tela inicial e na trilha de acolhimento (ex.: 0/8 passos concluídos), além de contadores dinâmicos no checklist de documentos salvos no navegador.
-            </div>
-          </div>
-
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">Heurística 2</span>
-                <h3>Compatibilidade com o mundo real</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              Linguagem de acolhimento centrada no estudante, traduzindo termos acadêmicos burocráticos (T-P-I, RU, fretado, SIGAA e quadrimestre) e explicando siglas no próprio fluxo com tags semânticas.
-            </div>
-          </div>
-
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">Heurística 3</span>
-                <h3>Controle e liberdade do usuário</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              Navegação não-linear entre as abas sem bloqueio de fluxo, liberdade para marcar e desmarcar passos ou documentos a qualquer momento e facilidade de alternar a via de ingresso selecionada.
-            </div>
-          </div>
-
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">Heurística 4</span>
-                <h3>Consistência e padrões</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              Padronização de cores, tipografia, bordas e botões em todas as seções; atalho universal de busca (<code>Ctrl + K</code>) e convenções de interface consolidadas na web moderna.
-            </div>
-          </div>
-
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">Heurística 5</span>
-                <h3>Prevenção de erros</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              Avisos visuais destacados alertando que o checklist é pessoal e não confirma matrícula; controles de Próxima Ação desabilitados até a seleção da via de ingresso, evitando orientações incorretas.
-            </div>
-          </div>
-
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">Heurística 6</span>
-                <h3>Reconhecimento em vez de recordação</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              Catálogo de cursos estruturado com os 5 cursos de ingresso e 29 formações com durações, campi e links diretos em acordeões visíveis; checklist de documentos específico por cota sem exigir que o aluno decore o edital.
-            </div>
-          </div>
-
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">Heurística 7</span>
-                <h3>Flexibilidade e eficiência de uso</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              Três portas de entrada direcionadas na Home (para quem está começando, quem já enviou documentos ou quem tem dúvidas rápidas), busca global instantânea por teclado e filtros por modalidade.
-            </div>
-          </div>
-
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">Heurística 8</span>
-                <h3>Design estético e minimalista</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              Foco no princípio de "uma próxima ação por tela", remoção de telas e elementos visuais desnecessários e ausência total de emojis para preservar um ambiente limpo e sem distrações cognitivas.
-            </div>
-          </div>
-
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">Heurística 9</span>
-                <h3>Reconhecer e recuperar-se de erros</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              Mecanismos transparentes de recuperação: desmarcar um passo restaura a ação pendente imediatamente; a busca trata termos sem acento e sugere tópicos oficiais claros.
-            </div>
-          </div>
-
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">Heurística 10</span>
-                <h3>Ajuda e documentação</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              Central de Dúvidas Frequentes (FAQ) categorizada por temas essenciais, glossário de siglas acadêmicas da UFABC e links diretos para as páginas e canais de atendimento oficial da ProGrad.
-            </div>
-          </div>
-        </div>
-
-        <h3 class="subsection-title">Princípios Fundamentais do Design (Donald Norman)</h3>
-        <div class="cards-grid">
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">Princípio Norman</span>
-                <h3>Affordance e Significantes (Signifiers)</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              Botões e cartões interativos possuem estados visuais explícitos (hover, active e focus-visible); badges indicam claramente os campi e as categorias, e o campo de busca sinaliza visualmente o atalho <code>Ctrl K</code>.
-            </div>
-          </div>
-
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">Princípio Norman</span>
-                <h3>Mapeamento natural (Mapping)</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              A ordem das tarefas na trilha respeita a linha do tempo real do ingressante: envio de documentos primeiro, criação de e-mail institucional, acesso ao SIGAA, carteirinha, alimentação/transporte e início das aulas.
-            </div>
-          </div>
-
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">Princípio Norman</span>
-                <h3>Feedback contínuo</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              Toda ação do usuário gera retorno imediato: o clique no checklist anima e avança a barra de progresso, a seleção de cotas atualiza a lista de documentos e o status da próxima ação se adapta na hora.
-            </div>
-          </div>
-
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">Princípio Norman</span>
-                <h3>Restrições (Constraints)</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              Restrição lógica no cartão da Home: os controles de ação ficam ocultos até que o ingressante selecione a via de entrada (SiSU, transferência, etc.), impedindo conclusões precipitadas fora do seu perfil.
-            </div>
-          </div>
-        </div>
-
-        <h3 class="subsection-title">Diretrizes de Acessibilidade Digital (WCAG 2.2 AA)</h3>
-        <div class="cards-grid">
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a10 10 0 0 1 0 20z" fill="currentColor"></path></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">WCAG 1</span>
-                <h3>Perceptível (Contraste e Modos Visuais)</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              Contraste de texto rigorosamente acima de 4.5:1 para texto normal e 3:1 para texto grande; modo de Alto Contraste dedicado, suporte a tema escuro/claro e botões de aumento de fonte (A+ e A-).
-            </div>
-          </div>
-
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect><line x1="6" y1="8" x2="6" y2="8"></line><line x1="10" y1="8" x2="10" y2="8"></line><line x1="14" y1="8" x2="14" y2="8"></line><line x1="18" y1="8" x2="18" y2="8"></line><line x1="6" y1="12" x2="6" y2="12"></line><line x1="10" y1="12" x2="10" y2="12"></line><line x1="14" y1="12" x2="14" y2="12"></line><line x1="18" y1="12" x2="18" y2="12"></line><line x1="7" y1="16" x2="17" y2="16"></line></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">WCAG 2</span>
-                <h3>Operável (Navegação por Teclado e Foco)</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              Link de salto (<code>skip-link</code>) no início do HTML para ir direto ao conteúdo principal; navegação por teclado completa via <code>Tab</code>, <code>Enter</code> e <code>Esc</code> sem armadilhas de foco (focus traps).
-            </div>
-          </div>
-
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">WCAG 3</span>
-                <h3>Compreensível (Semântica e ARIA)</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              Estrutura hierárquica semântica de cabeçalhos (<code>h1</code> a <code>h4</code>), uso de <code>aria-live</code> para atualizações de progresso, <code>aria-expanded</code> em acordeões e <code>&lt;abbr&gt;</code> para expansão de siglas.
-            </div>
-          </div>
-
-          <div class="ui-card">
-            <div class="card-header">
-              <div class="card-icon-wrapper">
-                <svg viewBox="0 0 24 24"><path d="M16.5 9.4 7.55 4.24a1.78 1.78 0 0 0-2.5 1.55v12.42a1.78 1.78 0 0 0 2.5 1.55L16.5 14.6a1.78 1.78 0 0 0 0-3.2z"></path></svg>
-              </div>
-              <div class="card-title-group">
-                <span class="card-tag">WCAG 4</span>
-                <h3>Robusto (Padrões da Web)</h3>
-              </div>
-            </div>
-            <div class="card-body">
-              Construído com HTML5 e JavaScript padrão do navegador, assegurando interpretação correta por múltiplos agentes de usuário e compatibilidade com leitores de tela em qualquer plataforma.
-            </div>
-          </div>
         </div>
       </section>
 
     </main>
   </div>
 
+  <!-- RODAPÉ DA PÁGINA -->
+  <footer class="app-footer" role="contentinfo">
+    <div>Protótipo · Em avaliação</div>
+  </footer>
+
+  <!-- BOTÃO FLUTUANTE VLIBRAS + PLUGIN OFICIAL -->
+  <div class="vlibras-dock">
+    <button type="button" class="vlibras-floating-btn" id="vlibrasFloatingBtn" aria-label="Abrir tradutor VLibras em Língua Brasileira de Sinais">
+      <span class="vlibras-icon-box">
+        <img src="assets/vlibras-btn.png" alt="" width="77" height="77">
+      </span>
+      <span class="vlibras-label">VLibras</span>
+    </button>
+    <div id="vlibrasStatusToast" class="vlibras-toast" role="status" aria-live="polite" hidden></div>
+  </div>
+  <div vw class="enabled">
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper>
+      <div class="vw-plugin-top-wrapper"></div>
+    </div>
+  </div>
+
   <!-- MODAL DE BUSCA GLOBAL (CTRL + K) -->
   <div class="modal-backdrop" id="searchModalBackdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Busca global do portal">
     <div class="search-modal">
       <div class="search-modal-header">
-        <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <img src="assets/icon-search.svg" alt="" width="20" height="20">
         <input type="text" class="search-modal-input" id="searchModalInput" placeholder="Digite para buscar termos, guias ou matérias..." aria-label="Campo de busca">
         <button type="button" class="search-close-btn" id="searchCloseBtn">Fechar</button>
       </div>
@@ -743,16 +435,314 @@
     </div>
   </div>
 
-  <!-- RODAPÉ DA PÁGINA -->
-  <footer class="app-footer" role="contentinfo">
-    <div>
-      <strong>Universidade Federal do ABC</strong> // Portal do ingressante (Protótipo IHC)
-    </div>
-    <div class="footer-ihc-tag">
-      Protótipo // Acessibilidade em avaliação
-    </div>
-  </footer>
+  <!-- MODAL DE PREFERÊNCIAS DE ACESSIBILIDADE -->
+  <div class="modal-backdrop a11y-modal-backdrop" id="a11yModalBackdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="a11yModalTitle">
+    <div class="a11y-modal" role="document">
+      <div class="a11y-modal-header">
+        <div class="a11y-modal-title-group">
+          <h2 id="a11yModalTitle">Preferências de acessibilidade</h2>
+          <p>Ajuste o portal do seu jeito. Suas escolhas ficam salvas apenas neste navegador.</p>
+        </div>
+        <button type="button" class="btn-outline-primary a11y-header-close" id="btnA11yClose">×  Fechar</button>
+      </div>
 
-  <script src="app.js?v=20261030b"></script>
+      <div class="a11y-modal-body">
+        <div class="a11y-columns">
+          <!-- COLUNA 1: TEXTO + FOCO E MOVIMENTO -->
+          <div class="a11y-column">
+            <section class="a11y-panel" aria-labelledby="a11yGroupTexto">
+              <h3 id="a11yGroupTexto">TEXTO</h3>
+              <p class="a11y-panel-sub">Fonte, tamanho, cor e espaçamento (MobileDU 2.1 a 2.6).</p>
+
+              <div class="a11y-field">
+                <span class="a11y-field-label">Tamanho do texto</span>
+                <div class="a11y-stepper">
+                  <button type="button" class="a11y-step-btn" data-a11y-step="fontScale:-10" aria-label="Diminuir tamanho do texto">−</button>
+                  <div class="a11y-step-value" id="a11yValFontScale">100 %</div>
+                  <button type="button" class="a11y-step-btn" data-a11y-step="fontScale:10" aria-label="Aumentar tamanho do texto">+</button>
+                </div>
+              </div>
+
+              <div class="a11y-field">
+                <span class="a11y-field-label">Tipo de fonte</span>
+                <div class="a11y-pill-group" role="group" aria-label="Tipo de fonte">
+                  <button type="button" class="a11y-choice-btn active" data-a11y-set="fontFamily:padrao" aria-pressed="true">Padrão</button>
+                  <button type="button" class="a11y-choice-btn" data-a11y-set="fontFamily:legibilidade" aria-pressed="false">Alta legibilidade</button>
+                  <button type="button" class="a11y-choice-btn" data-a11y-set="fontFamily:serifada" aria-pressed="false">Serifada</button>
+                </div>
+              </div>
+
+              <button type="button" class="a11y-switch-row" id="a11yToggleBold" role="switch" aria-checked="false">
+                <span class="a11y-switch-label">Texto em negrito</span>
+                <span class="a11y-switch-state">Desativado</span>
+                <span class="a11y-switch-track" aria-hidden="true"><span class="a11y-switch-thumb"></span></span>
+              </button>
+
+              <div class="a11y-field">
+                <span class="a11y-field-label">Cor do texto</span>
+                <div class="a11y-swatch-row" role="group" aria-label="Cor do texto">
+                  <button type="button" class="a11y-swatch-btn active" data-a11y-set="textColor:verde" aria-pressed="true">
+                    <span class="a11y-swatch-circle" style="background:#14201d;"></span>
+                    <span class="a11y-swatch-name">Verde-escuro</span>
+                  </button>
+                  <button type="button" class="a11y-swatch-btn" data-a11y-set="textColor:preto" aria-pressed="false">
+                    <span class="a11y-swatch-circle" style="background:#000000;"></span>
+                    <span class="a11y-swatch-name">Preto</span>
+                  </button>
+                  <button type="button" class="a11y-swatch-btn" data-a11y-set="textColor:azul" aria-pressed="false">
+                    <span class="a11y-swatch-circle" style="background:#0f2a66;"></span>
+                    <span class="a11y-swatch-name">Azul-escuro</span>
+                  </button>
+                  <button type="button" class="a11y-swatch-btn" data-a11y-set="textColor:marrom" aria-pressed="false">
+                    <span class="a11y-swatch-circle" style="background:#4a2b09;"></span>
+                    <span class="a11y-swatch-name">Marrom</span>
+                  </button>
+                  <button type="button" class="a11y-swatch-btn" data-a11y-set="textColor:branco" aria-pressed="false">
+                    <span class="a11y-swatch-circle is-light" style="background:#ffffff;"></span>
+                    <span class="a11y-swatch-name">Branco</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="a11y-field">
+                <span class="a11y-field-label">Contraste do texto</span>
+                <div class="a11y-pill-group" role="group" aria-label="Contraste do texto">
+                  <button type="button" class="a11y-choice-btn active" data-a11y-set="textContrast:padrao" aria-pressed="true">Padrão</button>
+                  <button type="button" class="a11y-choice-btn" data-a11y-set="textContrast:alto" aria-pressed="false">Alto</button>
+                  <button type="button" class="a11y-choice-btn" data-a11y-set="textContrast:maximo" aria-pressed="false">Máximo</button>
+                </div>
+              </div>
+
+              <div class="a11y-field">
+                <span class="a11y-field-label">Entrelinha</span>
+                <div class="a11y-stepper">
+                  <button type="button" class="a11y-step-btn" data-a11y-step="lineHeight:-0.1" aria-label="Diminuir entrelinha">−</button>
+                  <div class="a11y-step-value" id="a11yValLineHeight">1.5</div>
+                  <button type="button" class="a11y-step-btn" data-a11y-step="lineHeight:0.1" aria-label="Aumentar entrelinha">+</button>
+                </div>
+              </div>
+
+              <div class="a11y-field">
+                <span class="a11y-field-label">Espaço entre letras</span>
+                <div class="a11y-stepper">
+                  <button type="button" class="a11y-step-btn" data-a11y-step="letterSpacing:-1" aria-label="Diminuir espaço entre letras">−</button>
+                  <div class="a11y-step-value" id="a11yValLetterSpacing">0 px</div>
+                  <button type="button" class="a11y-step-btn" data-a11y-step="letterSpacing:1" aria-label="Aumentar espaço entre letras">+</button>
+                </div>
+              </div>
+
+              <div class="a11y-field">
+                <span class="a11y-field-label">Espaço entre palavras</span>
+                <div class="a11y-stepper">
+                  <button type="button" class="a11y-step-btn" data-a11y-step="wordSpacing:-1" aria-label="Diminuir espaço entre palavras">−</button>
+                  <div class="a11y-step-value" id="a11yValWordSpacing">0 px</div>
+                  <button type="button" class="a11y-step-btn" data-a11y-step="wordSpacing:1" aria-label="Aumentar espaço entre palavras">+</button>
+                </div>
+              </div>
+
+              <div class="a11y-field">
+                <span class="a11y-field-label">Espaço entre parágrafos</span>
+                <div class="a11y-stepper">
+                  <button type="button" class="a11y-step-btn" data-a11y-step="paragraphSpacing:-2" aria-label="Diminuir espaço entre parágrafos">−</button>
+                  <div class="a11y-step-value" id="a11yValParagraphSpacing">0 px</div>
+                  <button type="button" class="a11y-step-btn" data-a11y-step="paragraphSpacing:2" aria-label="Aumentar espaço entre parágrafos">+</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="a11y-panel" aria-labelledby="a11yGroupFoco">
+              <h3 id="a11yGroupFoco">FOCO E MOVIMENTO</h3>
+              <p class="a11y-panel-sub">Contorno do cursor e animações (MobileDU 1.7, 6.1, 6.2).</p>
+
+              <button type="button" class="a11y-switch-row" id="a11yToggleMotion" role="switch" aria-checked="false">
+                <span class="a11y-switch-label">Reduzir animações e movimento</span>
+                <span class="a11y-switch-state">Desativado</span>
+                <span class="a11y-switch-track" aria-hidden="true"><span class="a11y-switch-thumb"></span></span>
+              </button>
+
+              <div class="a11y-field">
+                <span class="a11y-field-label">Espessura do contorno de foco</span>
+                <div class="a11y-pill-group" role="group" aria-label="Espessura do contorno de foco">
+                  <button type="button" class="a11y-choice-btn active" data-a11y-set="focusWidth:padrao" aria-pressed="true">Padrão</button>
+                  <button type="button" class="a11y-choice-btn" data-a11y-set="focusWidth:grosso" aria-pressed="false">Grosso</button>
+                  <button type="button" class="a11y-choice-btn" data-a11y-set="focusWidth:extragrosso" aria-pressed="false">Extra grosso</button>
+                </div>
+              </div>
+
+              <div class="a11y-field">
+                <span class="a11y-field-label">Cor do contorno de foco</span>
+                <div class="a11y-swatch-row" role="group" aria-label="Cor do contorno de foco">
+                  <button type="button" class="a11y-swatch-btn active" data-a11y-set="focusColor:azul" aria-pressed="true">
+                    <span class="a11y-swatch-circle" style="background:#1252b8;"></span>
+                    <span class="a11y-swatch-name">Azul</span>
+                  </button>
+                  <button type="button" class="a11y-swatch-btn" data-a11y-set="focusColor:amarelo" aria-pressed="false">
+                    <span class="a11y-swatch-circle" style="background:#eab308;"></span>
+                    <span class="a11y-swatch-name">Amarelo</span>
+                  </button>
+                  <button type="button" class="a11y-swatch-btn" data-a11y-set="focusColor:laranja" aria-pressed="false">
+                    <span class="a11y-swatch-circle" style="background:#c2410c;"></span>
+                    <span class="a11y-swatch-name">Laranja</span>
+                  </button>
+                  <button type="button" class="a11y-swatch-btn" data-a11y-set="focusColor:roxo" aria-pressed="false">
+                    <span class="a11y-swatch-circle" style="background:#6b21a8;"></span>
+                    <span class="a11y-swatch-name">Roxo</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="a11y-field">
+                <span class="a11y-field-label">Transparência do contorno</span>
+                <div class="a11y-stepper">
+                  <button type="button" class="a11y-step-btn" data-a11y-step="focusOpacity:-10" aria-label="Diminuir transparência do contorno">−</button>
+                  <div class="a11y-step-value" id="a11yValFocusOpacity">100 %</div>
+                  <button type="button" class="a11y-step-btn" data-a11y-step="focusOpacity:10" aria-label="Aumentar transparência do contorno">+</button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- COLUNA 2: COR E TELA + TOQUE, ZOOM E ORIENTAÇÃO -->
+          <div class="a11y-column">
+            <section class="a11y-panel" aria-labelledby="a11yGroupCor">
+              <h3 id="a11yGroupCor">COR E TELA</h3>
+              <p class="a11y-panel-sub">Tema, cor, brilho e filtro (MobileDU 1.1 a 1.5).</p>
+
+              <div class="a11y-field">
+                <span class="a11y-field-label">Tema</span>
+                <div class="a11y-pill-group" role="group" aria-label="Tema">
+                  <button type="button" class="a11y-choice-btn active" data-a11y-set="theme:claro" aria-pressed="true">Claro</button>
+                  <button type="button" class="a11y-choice-btn" data-a11y-set="theme:escuro" aria-pressed="false">Escuro</button>
+                  <button type="button" class="a11y-choice-btn" data-a11y-set="theme:dispositivo" aria-pressed="false">Do dispositivo</button>
+                </div>
+              </div>
+
+              <div class="a11y-field">
+                <span class="a11y-field-label">Cor da tela</span>
+                <div class="a11y-swatch-row" role="group" aria-label="Cor da tela">
+                  <button type="button" class="a11y-swatch-btn active" data-a11y-set="screenBg:verde" aria-pressed="true">
+                    <span class="a11y-swatch-circle is-light" style="background:#f2f6f4;"></span>
+                    <span class="a11y-swatch-name">Verde-claro</span>
+                  </button>
+                  <button type="button" class="a11y-swatch-btn" data-a11y-set="screenBg:branco" aria-pressed="false">
+                    <span class="a11y-swatch-circle is-light" style="background:#ffffff;"></span>
+                    <span class="a11y-swatch-name">Branco</span>
+                  </button>
+                  <button type="button" class="a11y-swatch-btn" data-a11y-set="screenBg:creme" aria-pressed="false">
+                    <span class="a11y-swatch-circle is-light" style="background:#f7f1db;"></span>
+                    <span class="a11y-swatch-name">Creme</span>
+                  </button>
+                  <button type="button" class="a11y-swatch-btn" data-a11y-set="screenBg:cinza" aria-pressed="false">
+                    <span class="a11y-swatch-circle is-light" style="background:#e5e7eb;"></span>
+                    <span class="a11y-swatch-name">Cinza</span>
+                  </button>
+                  <button type="button" class="a11y-swatch-btn" data-a11y-set="screenBg:azul" aria-pressed="false">
+                    <span class="a11y-swatch-circle is-light" style="background:#e5effa;"></span>
+                    <span class="a11y-swatch-name">Azul-claro</span>
+                  </button>
+                </div>
+              </div>
+
+              <button type="button" class="a11y-switch-row" id="a11yToggleInvert" role="switch" aria-checked="false">
+                <span class="a11y-switch-label">Inverter as cores</span>
+                <span class="a11y-switch-state">Desativado</span>
+                <span class="a11y-switch-track" aria-hidden="true"><span class="a11y-switch-thumb"></span></span>
+              </button>
+
+              <div class="a11y-field">
+                <span class="a11y-field-label">Intensidade das cores</span>
+                <div class="a11y-stepper">
+                  <button type="button" class="a11y-step-btn" data-a11y-step="colorIntensity:-10" aria-label="Diminuir intensidade das cores">−</button>
+                  <div class="a11y-step-value" id="a11yValColorIntensity">100 %</div>
+                  <button type="button" class="a11y-step-btn" data-a11y-step="colorIntensity:10" aria-label="Aumentar intensidade das cores">+</button>
+                </div>
+              </div>
+
+              <div class="a11y-field">
+                <span class="a11y-field-label">Reduzir o brilho do branco</span>
+                <div class="a11y-stepper">
+                  <button type="button" class="a11y-step-btn" data-a11y-step="whiteDim:-10" aria-label="Diminuir redução de brilho do branco">−</button>
+                  <div class="a11y-step-value" id="a11yValWhiteDim">0 %</div>
+                  <button type="button" class="a11y-step-btn" data-a11y-step="whiteDim:10" aria-label="Aumentar redução de brilho do branco">+</button>
+                </div>
+              </div>
+
+              <div class="a11y-field">
+                <span class="a11y-field-label">Filtro de cor da tela</span>
+                <div class="a11y-swatch-row" role="group" aria-label="Filtro de cor da tela">
+                  <button type="button" class="a11y-swatch-btn active" data-a11y-set="colorFilter:nenhum" aria-pressed="true">
+                    <span class="a11y-swatch-circle is-light" style="background:#ffffff;"></span>
+                    <span class="a11y-swatch-name">Nenhum</span>
+                  </button>
+                  <button type="button" class="a11y-swatch-btn" data-a11y-set="colorFilter:ambar" aria-pressed="false">
+                    <span class="a11y-swatch-circle" style="background:#f5cf70;"></span>
+                    <span class="a11y-swatch-name">Âmbar</span>
+                  </button>
+                  <button type="button" class="a11y-swatch-btn" data-a11y-set="colorFilter:azul" aria-pressed="false">
+                    <span class="a11y-swatch-circle" style="background:#a3c2ef;"></span>
+                    <span class="a11y-swatch-name">Azul</span>
+                  </button>
+                  <button type="button" class="a11y-swatch-btn" data-a11y-set="colorFilter:verde" aria-pressed="false">
+                    <span class="a11y-swatch-circle" style="background:#a7d9b5;"></span>
+                    <span class="a11y-swatch-name">Verde</span>
+                  </button>
+                  <button type="button" class="a11y-swatch-btn" data-a11y-set="colorFilter:rosa" aria-pressed="false">
+                    <span class="a11y-swatch-circle" style="background:#edb7c8;"></span>
+                    <span class="a11y-swatch-name">Rosa</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section class="a11y-panel" aria-labelledby="a11yGroupToque">
+              <h3 id="a11yGroupToque">TOQUE, ZOOM E ORIENTAÇÃO</h3>
+              <p class="a11y-panel-sub">Áreas de toque, ampliação e orientação (MobileDU 1.9, 5.1, 6.6).</p>
+
+              <button type="button" class="a11y-switch-row" id="a11yToggleTouch" role="switch" aria-checked="false">
+                <span class="a11y-switch-label">Áreas de toque maiores</span>
+                <span class="a11y-switch-state">Desativado</span>
+                <span class="a11y-switch-track" aria-hidden="true"><span class="a11y-switch-thumb"></span></span>
+              </button>
+
+              <div class="a11y-field">
+                <span class="a11y-field-label">Ampliação da tela</span>
+                <div class="a11y-pill-group" role="group" aria-label="Ampliação da tela">
+                  <button type="button" class="a11y-choice-btn active" data-a11y-set="zoom:100" aria-pressed="true">100%</button>
+                  <button type="button" class="a11y-choice-btn" data-a11y-set="zoom:125" aria-pressed="false">125%</button>
+                  <button type="button" class="a11y-choice-btn" data-a11y-set="zoom:150" aria-pressed="false">150%</button>
+                  <button type="button" class="a11y-choice-btn" data-a11y-set="zoom:200" aria-pressed="false">200%</button>
+                </div>
+              </div>
+
+              <div class="a11y-field">
+                <span class="a11y-field-label">Orientação da tela</span>
+                <div class="a11y-pill-group" role="group" aria-label="Orientação da tela">
+                  <button type="button" class="a11y-choice-btn active" data-a11y-set="orientation:automatica" aria-pressed="true">Automática</button>
+                  <button type="button" class="a11y-choice-btn" data-a11y-set="orientation:retrato" aria-pressed="false">Retrato</button>
+                  <button type="button" class="a11y-choice-btn" data-a11y-set="orientation:paisagem" aria-pressed="false">Paisagem</button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- PRÉVIA AO VIVO -->
+        <div class="a11y-preview-box" id="a11yPreviewBox">
+          <p class="a11y-preview-eyebrow">PRÉVIA</p>
+          <div class="a11y-preview-text">
+            <p>Boas-vindas ao UFABC Ingressa!</p>
+            <p>Você não precisa entender tudo agora. Comece por uma dúvida ou pelo próximo passo da sua jornada.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="a11y-modal-footer">
+        <button type="button" class="btn-outline-primary a11y-footer-btn" id="btnA11yReset">Restaurar padrão</button>
+        <button type="button" class="btn-solid-primary a11y-footer-btn" id="btnA11yDone">✓  Concluir</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=20261126a"></script>
 </body>
 </html>
