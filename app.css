@@ -245,6 +245,50 @@ body {
   padding: 0 24px;
 }
 
+.header-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mobile-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--a11y-touch-min);
+  min-height: var(--a11y-touch-min);
+  padding: 0 12px;
+  background-color: var(--bg-surface);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--transition-speed);
+}
+
+[data-theme="dark"] .mobile-menu-btn {
+  color: #5eead4;
+}
+
+.mobile-menu-btn:hover {
+  background-color: var(--color-primary-tint);
+}
+
+.mobile-nav-backdrop {
+  display: none;
+}
+
+.sidebar-mobile-header,
+.sidebar-mobile-tools {
+  display: none;
+}
+
 .brand-home-btn {
   background: transparent;
   border: none;
@@ -254,7 +298,7 @@ body {
   font-size: 1.625rem;
   line-height: 1.2;
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.35rem;
   padding: 4px 6px;
   border-radius: var(--radius-sm);
@@ -418,7 +462,7 @@ body {
 .app-main {
   flex: 1;
   min-width: 0;
-  padding: 32px 108px 40px 32px;
+  padding: 32px 72px 40px 32px;
   max-width: 1120px;
 }
 
@@ -1607,7 +1651,7 @@ body {
 }
 
 /* ==========================================================================
-   RODAPE E VLIBRAS FLUTUANTE
+   RODAPE E PLUGIN OFICIAL VLIBRAS
    ========================================================================== */
 .app-footer {
   margin-top: auto;
@@ -1618,71 +1662,8 @@ body {
   color: var(--text-muted);
 }
 
-.vlibras-dock {
-  position: fixed;
-  right: 20px;
-  top: 200px;
-  z-index: 250;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-
-.vlibras-floating-btn {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 2px;
-  border-radius: var(--radius-lg);
-}
-
-.vlibras-icon-box {
-  width: 68px;
-  height: 68px;
-  border-radius: var(--radius-lg);
-  background-color: var(--color-vlibras);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
-}
-
-.vlibras-icon-box img {
-  width: 77px;
-  height: 77px;
-  object-fit: cover;
-  display: block;
-}
-
-.vlibras-label {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--color-vlibras-label);
-}
-
-.vlibras-toast {
-  max-width: 220px;
-  padding: 8px 12px;
-  background-color: var(--bg-surface);
-  border: 2px solid var(--color-primary);
-  border-radius: var(--radius-md);
-  font-size: 0.8125rem;
-  color: var(--text-main);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
-}
-
-[vw] [vw-access-button] {
-  opacity: 0 !important;
-  pointer-events: none !important;
-  width: 0 !important;
-  height: 0 !important;
-  overflow: hidden !important;
+div[vw] {
+  z-index: 300;
 }
 
 /* ==========================================================================
@@ -2114,13 +2095,17 @@ body {
 /* ==========================================================================
    RESPONSIVIDADE
    ========================================================================== */
+body.mobile-nav-open {
+  overflow: hidden;
+}
+
 @media (max-width: 1024px) {
   .search-trigger-btn {
     min-width: 220px;
   }
 
   .app-main {
-    padding: 24px 96px 32px 24px;
+    padding: 24px 64px 32px 24px;
   }
 
   .notas-chart-summary {
@@ -2131,43 +2116,150 @@ body {
 @media (max-width: 900px) {
   .app-header {
     height: auto;
-    min-height: var(--header-height);
-    flex-wrap: wrap;
-    padding: 12px 16px;
+    min-height: 64px;
+    flex-wrap: nowrap;
+    padding: 8px 14px;
+    gap: 8px;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .brand-home-btn {
+    font-size: 1.35rem;
+    padding: 4px;
   }
 
   .header-controls {
-    flex-wrap: wrap;
-    width: 100%;
+    flex-wrap: nowrap;
+    width: auto;
+    gap: 8px;
+    flex-shrink: 0;
   }
 
   .search-trigger-btn {
-    flex: 1 1 220px;
     min-width: 0;
+    padding: 0 12px;
+  }
+
+  .kbd-shortcut {
+    display: none;
   }
 
   .app-container {
     flex-direction: column;
   }
 
+  .mobile-nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(10, 33, 28, 0.52);
+    backdrop-filter: blur(2px);
+    z-index: 400;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-speed);
+  }
+
+  .mobile-nav-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
   .app-sidebar {
-    width: 100%;
-    border-right: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(300px, 85vw);
+    max-width: 100%;
+    z-index: 450;
+    border-right: 1px solid var(--border-subtle);
+    border-bottom: none;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.22);
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform 0.22s ease, visibility 0.22s ease;
+  }
+
+  .app-sidebar.open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .sidebar-mobile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
     border-bottom: 1px solid var(--border-subtle);
-    padding: 12px 16px;
+  }
+
+  .sidebar-mobile-title {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .sidebar-mobile-close {
+    min-height: var(--a11y-touch-min);
+    padding: 0 14px;
+    background-color: var(--bg-surface);
+    border: 2px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    color: var(--color-primary);
+    font-family: inherit;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  [data-theme="dark"] .sidebar-mobile-close {
+    color: #5eead4;
   }
 
   .nav-list {
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 6px;
   }
 
   .nav-item-btn {
-    width: auto;
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .sidebar-mobile-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .sidebar-mobile-tools-label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .sidebar-mobile-tools-btns {
+    display: flex;
+    gap: 8px;
   }
 
   .app-main {
-    padding: 20px 16px 96px;
+    padding: 20px 16px 88px;
   }
 
   .modalidade-selector-grid {
@@ -2186,15 +2278,96 @@ body {
   .a11y-columns {
     grid-template-columns: 1fr;
   }
-
-  .vlibras-dock {
-    top: auto;
-    bottom: 16px;
-    right: 16px;
-  }
 }
 
 @media (max-width: 600px) {
+  .app-header {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .header-brand-group {
+    gap: 6px;
+  }
+
+  .mobile-menu-btn {
+    padding: 0;
+    width: var(--a11y-touch-min);
+  }
+
+  .mobile-menu-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .brand-home-btn {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    padding: 2px 4px;
+    line-height: 1.08;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .brand-ingressa {
+    font-size: 0.875rem;
+  }
+
+  .header-controls {
+    gap: 6px;
+  }
+
+  .search-trigger-btn {
+    width: var(--a11y-touch-min);
+    padding: 0;
+    justify-content: center;
+    border-radius: var(--radius-md);
+  }
+
+  .search-trigger-placeholder {
+    display: none;
+  }
+
+  .header-controls .header-text-btn {
+    display: none;
+  }
+
+  .header-a11y-btn {
+    padding: 0 10px;
+    font-size: 0.8125rem;
+  }
+
+  .hero-banner {
+    padding: 20px 18px;
+  }
+
+  .hero-banner h1,
+  .page-title,
+  .section-heading .page-title {
+    font-size: 1.5rem;
+  }
+
+  .checklist-item {
+    flex-wrap: wrap;
+    padding: 14px 16px;
+  }
+
+  .notas-filter-field {
+    width: 100%;
+  }
+
+  .notas-select,
+  .notas-select-wide {
+    min-width: 0;
+    width: 100%;
+  }
+
   .modalidade-selector-grid {
     grid-template-columns: 1fr;
   }

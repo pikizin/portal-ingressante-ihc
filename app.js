@@ -66,6 +66,68 @@ function initNavigation() {
   const contentSections = document.querySelectorAll(".content-section");
   const brandBtn = document.getElementById("brandHomeBtn");
   const goCampusBtn = document.getElementById("btnGoCampus");
+  const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+  const mobileMenuCloseBtn = document.getElementById("mobileMenuCloseBtn");
+  const mobileNavBackdrop = document.getElementById("mobileNavBackdrop");
+  const appSidebar = document.getElementById("appSidebar");
+
+  function closeMobileMenu({ restoreFocus = false } = {}) {
+    if (!appSidebar || !appSidebar.classList.contains("open")) return;
+    appSidebar.classList.remove("open");
+    if (mobileNavBackdrop) mobileNavBackdrop.classList.remove("open");
+    document.body.classList.remove("mobile-nav-open");
+    if (mobileMenuBtn) {
+      mobileMenuBtn.setAttribute("aria-expanded", "false");
+      if (restoreFocus) mobileMenuBtn.focus();
+    }
+  }
+
+  function openMobileMenu() {
+    if (!appSidebar) return;
+    appSidebar.classList.add("open");
+    if (mobileNavBackdrop) mobileNavBackdrop.classList.add("open");
+    document.body.classList.add("mobile-nav-open");
+    if (mobileMenuBtn) mobileMenuBtn.setAttribute("aria-expanded", "true");
+    const activeItem = appSidebar.querySelector(".nav-item-btn.active") || mobileMenuCloseBtn;
+    if (activeItem) activeItem.focus();
+  }
+
+  if (mobileMenuBtn) {
+    mobileMenuBtn.addEventListener("click", () => {
+      if (appSidebar && appSidebar.classList.contains("open")) {
+        closeMobileMenu({ restoreFocus: true });
+      } else {
+        openMobileMenu();
+      }
+    });
+  }
+
+  if (mobileMenuCloseBtn) {
+    mobileMenuCloseBtn.addEventListener("click", () => closeMobileMenu({ restoreFocus: true }));
+  }
+
+  if (mobileNavBackdrop) {
+    mobileNavBackdrop.addEventListener("click", () => closeMobileMenu({ restoreFocus: true }));
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && appSidebar && appSidebar.classList.contains("open")) {
+      closeMobileMenu({ restoreFocus: true });
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 900) closeMobileMenu();
+  });
+
+  document.querySelectorAll("[data-mobile-font]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const targetBtn = btn.dataset.mobileFont === "inc"
+        ? document.getElementById("btnFontIncrease")
+        : document.getElementById("btnFontDecrease");
+      if (targetBtn) targetBtn.click();
+    });
+  });
 
   navButtons.forEach(btn => {
     btn.addEventListener("click", () => {
@@ -84,11 +146,14 @@ function initNavigation() {
       if (targetSection) {
         targetSection.classList.add("active");
       }
+
+      closeMobileMenu();
     });
   });
 
   if (brandBtn) {
     brandBtn.addEventListener("click", () => {
+      closeMobileMenu();
       irParaSecao("tabHome", { focusSelector: "#heroTitle" });
     });
   }
@@ -1749,71 +1814,38 @@ function initAccessibility() {
 }
 
 /* ==========================================================================
-   10. VLIBRAS (BOTAO FLUTUANTE + INTEGRACAO OFICIAL)
+   10. VLIBRAS (PLUGIN OFICIAL UNICO)
    ========================================================================== */
 function initVLibras() {
-  const btn = document.getElementById("vlibrasFloatingBtn");
-  const toast = document.getElementById("vlibrasStatusToast");
   let widgetInitialized = false;
-  let scriptRequested = false;
 
   function tryInitWidget() {
-    if (widgetInitialized) return true;
+    if (widgetInitialized) return;
     if (window.VLibras && typeof window.VLibras.Widget === "function") {
       try {
         new window.VLibras.Widget("https://vlibras.gov.br/app");
         widgetInitialized = true;
-        return true;
       } catch {
-        return false;
+        // Ignora falha caso indisponivel no modo offline
       }
     }
-    return false;
   }
 
-  function loadVLibrasScript(onReady) {
-    if (tryInitWidget()) {
-      if (onReady) onReady(true);
+  function loadVLibrasScript() {
+    if (widgetInitialized || document.querySelector('script[src*="vlibras-plugin.js"]')) {
+      tryInitWidget();
       return;
     }
-    if (scriptRequested) {
-      if (onReady) onReady(false);
-      return;
-    }
-    scriptRequested = true;
     const script = document.createElement("script");
     script.src = "https://vlibras.gov.br/app/vlibras-plugin.js";
     script.async = true;
-    script.onload = () => {
-      const ok = tryInitWidget();
-      if (onReady) onReady(ok);
-    };
-    script.onerror = () => {
-      if (onReady) onReady(false);
-    };
+    script.onload = tryInitWidget;
     document.body.appendChild(script);
   }
 
-  window.addEventListener("load", () => {
-    window.setTimeout(() => loadVLibrasScript(), 400);
-  });
-
-  if (btn) {
-    btn.addEventListener("click", () => {
-      loadVLibrasScript((ok) => {
-        const accessBtn = document.querySelector("[vw-access-button]");
-        if (accessBtn && (ok || widgetInitialized)) {
-          accessBtn.click();
-          return;
-        }
-        if (toast) {
-          toast.textContent = "Tradutor VLibras indisponível no modo offline; requer conexão com vlibras.gov.br.";
-          toast.hidden = false;
-          window.setTimeout(() => {
-            toast.hidden = true;
-          }, 4500);
-        }
-      });
-    });
+  if (document.readyState === "complete") {
+    loadVLibrasScript();
+  } else {
+    window.addEventListener("load", loadVLibrasScript, { once: true });
   }
 }
